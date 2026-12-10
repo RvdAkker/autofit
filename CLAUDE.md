@@ -5,8 +5,9 @@ Web-app (PWA) met fitness-routines voor in de geparkeerde auto; eenvoudige eigen
 ## Opzet
 - Statisch, geen build-stap: `index.html`, `style.css`, `app.js` (ES-module), `sw.js` (offline), `manifest.webmanifest`, iconen (`icon-180/192/512.png`).
 - Opslag lokaal per apparaat: localStorage `autofit.oefeningen`, `autofit.routines`, `autofit.instellingen`, `autofit.logboek`, `autofit.thema` (gewone tekst "licht"/"donker"). Foto's in IndexedDB `autofit` › store `fotos` (Blob, sleutel = oefening-id, vierkant 512 px JPEG via `verklein()`). Sleutels niet hernoemen, anders zijn gegevens weg.
-- `STANDAARD_OEFENINGEN` en `STANDAARD_ROUTINES` gelden alleen bij eerste gebruik; daarna staat alles in localStorage. Back-up via Instellingen (JSON met foto's als data-URL; delen via `navigator.share`).
+- `STANDAARD_OEFENINGEN` en `STANDAARD_ROUTINES`: nieuwe standaarden komen na een update vanzelf bij bestaande gebruikers, elk maar één keer (`autofit.aangeboden` = ids die al zijn aangeboden; installaties van vóór die lijst kregen `V1`). Wat Remco zelf verwijdert, komt dus niet terug. Een nieuwe standaardoefening of -routine = toevoegen met een nieuw id; nooit een bestaand id hergebruiken. Back-up via Instellingen (JSON met foto's als data-URL; delen via `navigator.share`).
 - Schermen: Routines (lijst met ▶, bewerken + Start), Oefeningen (titel, emoji of foto, omschrijving, standaardduur, MET), Logboek (deze week + lijst), Instellingen. Navigatie via `nav` en `toon()`; knoppen via `data-actie` (één click-listener), velden via `data-veld`.
+- Herhalingen (optioneel, `herh: {aantal, aan, los, aanTekst, losTekst}`): de duur ligt dan vast op aantal × (aan + los) (`duurVan`), ook in routines (geen stapper). De speler telt per herhaling af (`deelstap`), de stem zegt `aanTekst`/`losTekst`, de rust kleurt als een pauze. Gebruikt door 360° ademhaling, Buikaanspanning en Bilactivatie (routine "Activatie en houding").
 - Calorieën: actieve kcal = (MET − 1) × gewicht × uren (`kcalVoor`). Pauzes tellen niet mee. Zittende oefeningen hebben MET 1,3 tot 4; bewust lager dan Sworkit.
 
 ## Speler

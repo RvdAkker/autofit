@@ -156,6 +156,7 @@ main {
 .item-tekst strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item > .mini { grid-area: weg; justify-self: end; }
 .item .stapper { grid-area: duur; justify-self: start; }
+.item .duurlabel { grid-area: duur; justify-self: start; font-size: 14px; color: var(--zacht); font-variant-numeric: tabular-nums; }
 .item .volgorde { grid-area: volgorde; display: flex; gap: 6px; }
 .startbalk {
   position: sticky; bottom: calc(env(safe-area-inset-bottom) + 70px);
@@ -239,6 +240,7 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 }
 .speler.fase-pauze { --fase: var(--pauze); }
 .speler.fase-klaar { --fase: var(--zacht); }
+.speler.deel-los { --fase: var(--pauze); }
 .speler-kop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .speler-plek { font-size: 15px; color: var(--zacht); font-variant-numeric: tabular-nums; }
 .speler-rest { justify-self: end; text-align: right; font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; }

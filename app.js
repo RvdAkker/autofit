@@ -29,6 +29,12 @@ const STANDAARD_OEFENINGEN = [
   { id: "schouderrollen", titel: "Schouderrollen", emoji: "🔄", met: 2.3, sec: 30, omschrijving: "Draai je schouders in grote cirkels naar achteren. Halverwege van richting wisselen." },
   { id: "nek", titel: "Nek strekken", emoji: "🧘", met: 1.5, sec: 40, omschrijving: "Laat je oor rustig naar je schouder zakken, houd tien tellen vast en wissel van kant. Niet forceren." },
   { id: "ademen", titel: "Diep ademen", emoji: "🌬️", met: 1.3, sec: 60, omschrijving: "Vier tellen in door je neus, vier tellen vast, zes tellen uit door je mond. Schouders laag." },
+  // Herhalingen (herh): de app telt per herhaling af en de stem zegt aanTekst en losTekst. Duur = aantal × (aan + los).
+  { id: "adem360", titel: "360° ademhaling", emoji: "🫁", met: 1.3, sec: 40, herh: { aantal: 4, aan: 4, los: 6, aanTekst: "In", losTekst: "Uit" }, omschrijving: "4 seconden in via je neus, 6 seconden uit via je mond. Ribben rondom uitzetten. Doe dit 4 keer. Span op het laatste moment je buik 10% aan." },
+  { id: "buikaanspanning", titel: "Buikaanspanning", emoji: "⚡", met: 1.8, sec: 90, herh: { aantal: 3, aan: 20, los: 10, aanTekst: "Aanspannen", losTekst: "Rust, vijf kleine pulsen" }, omschrijving: "Licht aanspannen, navel iets intrekken (20 seconden). Doe dit 3 keer. In de 10 seconden rust 5 kleine pulsen voor extra activatie." },
+  { id: "bilactivatie", titel: "Bilactivatie", emoji: "🍑", met: 2, sec: 200, herh: { aantal: 10, aan: 15, los: 5, aanTekst: "Aanspannen", losTekst: "Los" }, omschrijving: "10 herhalingen: 15 seconden je billen aanspannen, 5 seconden los." },
+  { id: "schouderslos", titel: "Schouders los", emoji: "😌", met: 1.3, sec: 30, omschrijving: "Schouders omlaag, kaken los, zachte uitademing. Probeer de nek wat uit te rekken." },
+  { id: "posturereset", titel: "Posture reset", emoji: "🪑", met: 1.3, sec: 30, omschrijving: "Zit rechtop zonder te verstarren. Trek je borst een fractie omhoog. Breng je schouderbladen heel licht naar elkaar toe (2 tot 3%). Adem één keer diep in en laat langzaam los." },
 ];
 const STANDAARD_ROUTINES = [
   { id: "ochtend", naam: "Ochtend in de auto", rondes: 2, pauze: 5, items: [
@@ -38,6 +44,8 @@ const STANDAARD_ROUTINES = [
     ["boksen", 40], ["snellevoeten", 40], ["knieheffen", 40], ["kniecrunch", 40], ["boksen", 40], ["snellevoeten", 40], ["ademen", 30]].map(([oef, sec]) => ({ oef, sec })) },
   { id: "rekken", naam: "Rustig rekken", rondes: 1, pauze: 5, items: [
     ["schouderrollen", 30], ["nek", 40], ["rompdraaien", 30], ["beenstrekken", 30], ["ademen", 60]].map(([oef, sec]) => ({ oef, sec })) },
+  { id: "activatie", naam: "Activatie en houding", rondes: 1, pauze: 5, items: [
+    ["adem360", 40], ["buikaanspanning", 90], ["bilactivatie", 200], ["schouderslos", 30], ["posturereset", 30]].map(([oef, sec]) => ({ oef, sec })) },
 ];
 const STANDAARD_INST = { gewicht: 80, gewichtGezet: false, pauze: 5, aftellen: 5, stem: true, piep: true, opdracht: "Autofit naar Gezondheid" };
 
@@ -60,6 +68,34 @@ function bewaar() {
 const oef = (id) => S.oefeningen.find((o) => o.id === id);
 const routine = (id) => S.routines.find((r) => r.id === id);
 
+// Nieuwe standaardoefeningen en -routines na een update toevoegen, elk maar één keer: wat je zelf weghaalt, komt niet terug.
+// autofit.aangeboden = ids die al eens zijn aangeboden. Installaties van vóór deze lijst kregen de eerste set (V1).
+const V1 = ["snellevoeten", "boksen", "knieheffen", "kniecrunch", "stuurduwen", "stuurtrekken", "ellebogen", "rompdraaien", "kuitheffen",
+  "beenstrekken", "billen", "stuurknijpen", "schouderrollen", "nek", "ademen", "ochtend", "kortfel", "rekken"];
+{
+  const aangeboden = new Set(laad("autofit.aangeboden", localStorage.getItem("autofit.oefeningen") === null ? [] : V1));
+  let nieuw = false;
+  for (const o of STANDAARD_OEFENINGEN) if (!aangeboden.has(o.id)) { if (!oef(o.id)) { S.oefeningen.push(structuredClone(o)); nieuw = true; } aangeboden.add(o.id); }
+  for (const r of STANDAARD_ROUTINES) if (!aangeboden.has(r.id)) { if (!routine(r.id)) { S.routines.push(structuredClone(r)); nieuw = true; } aangeboden.add(r.id); }
+  localStorage.setItem("autofit.aangeboden", JSON.stringify([...aangeboden]));
+  if (nieuw) bewaar();
+}
+
+// Duur van een oefening: met herhalingen vast (aantal × (aan + los)), anders de duur in de routine.
+const herhDuur = (h) => h.aantal * (h.aan + h.los);
+const duurVan = (o, sec) => (o?.herh ? herhDuur(o.herh) : sec);
+const duurTekst = (o, sec = o.sec) => (o.herh ? `${o.herh.aantal}× ${o.herh.aan}/${o.herh.los} s` : `${sec} s`);
+// Waar zit je binnen een oefening met herhalingen (v = seconden in de oefening)?
+function deelstap(f, v) {
+  const h = oef(f.oef)?.herh;
+  if (!h) return null;
+  const rondje = h.aan + h.los;
+  const nr = Math.min(h.aantal - 1, Math.floor(v / rondje));
+  const binnen = v - nr * rondje;
+  const aan = binnen < h.aan;
+  return { nr: nr + 1, aantal: h.aantal, aan, tekst: aan ? h.aanTekst : h.losTekst, rest: aan ? h.aan - binnen : rondje - binnen, sleutel: `${nr}:${aan}` };
+}
+
 // Calorieën: actieve kcal = (MET − 1) × gewicht (kg) × uren. De −1 haalt het verbruik in rust eraf (Gezondheid telt dat apart).
 const kcalVoor = (met, sec) => Math.max(0, met - 1) * S.inst.gewicht * sec / 3600;
 
@@ -70,7 +106,7 @@ function fasenVan(r) {
   for (let ronde = 1; ronde <= r.rondes; ronde++) {
     items.forEach((it, j) => {
       if (f.length && r.pauze > 0) f.push({ soort: "pauze", sec: r.pauze, ronde });
-      f.push({ soort: "oefening", sec: it.sec, oef: it.oef, ronde, nr: j + 1, van: items.length });
+      f.push({ soort: "oefening", sec: duurVan(oef(it.oef), it.sec), oef: it.oef, ronde, nr: j + 1, van: items.length });
     });
   }
   return f;
@@ -199,9 +235,9 @@ function schermRoutine(r) {
     if (!o) return "";
     return `<li class="item">
       ${plaatje(o, "klein")}
-      <div class="item-tekst"><strong>${e(o.titel)}</strong><span class="zacht">± ${fmt(kcalVoor(o.met, it.sec))} kcal</span></div>
+      <div class="item-tekst"><strong>${e(o.titel)}</strong><span class="zacht">± ${fmt(kcalVoor(o.met, duurVan(o, it.sec)))} kcal</span></div>
       <button class="mini" data-actie="weg" data-i="${i}" aria-label="Verwijderen">✕</button>
-      ${stapper(`item:${i}`, it.sec, 5, " s")}
+      ${o.herh ? `<span class="duurlabel">${duurTekst(o)} · ${mmss(herhDuur(o.herh))}</span>` : stapper(`item:${i}`, it.sec, 5, " s")}
       <div class="volgorde">
         <button class="mini" data-actie="omhoog" data-i="${i}" aria-label="Omhoog" ${i ? "" : "disabled"}>↑</button>
         <button class="mini" data-actie="omlaag" data-i="${i}" aria-label="Omlaag" ${i < r.items.length - 1 ? "" : "disabled"}>↓</button>
@@ -231,7 +267,7 @@ function schermRoutine(r) {
 function schermOefeningen() {
   const rijen = S.oefeningen.map((o) => `<li><button class="rij" data-actie="openOefening" data-id="${o.id}">
       ${plaatje(o, "klein")}
-      <span class="rij-tekst"><strong>${e(o.titel)}</strong><span class="zacht">${o.sec} s · ± ${fmt(kcalVoor(o.met, 60))} kcal per minuut</span></span>
+      <span class="rij-tekst"><strong>${e(o.titel)}</strong><span class="zacht">${duurTekst(o)} · ± ${fmt(kcalVoor(o.met, 60))} kcal per minuut</span></span>
       <span class="pijl">›</span></button></li>`).join("");
   return {
     titel: "Oefeningen",
@@ -252,7 +288,13 @@ function schermOefening(o) {
       <label class="veld"><span>Titel</span><input data-veld="titel" value="${e(o.titel)}" autocomplete="off"></label>
       <label class="veld"><span>Emoji (als er geen foto is)</span><input data-veld="emoji" value="${e(o.emoji)}" autocomplete="off" class="kort"></label>
       <label class="veld"><span>Omschrijving</span><textarea data-veld="omschrijving" rows="4">${e(o.omschrijving)}</textarea></label>
-      <div class="instelrij"><span>Standaardduur</span>${stapper("oefsec", o.sec, 5, " s")}</div>
+      ${o.herh ? "" : `<div class="instelrij"><span>Standaardduur</span>${stapper("oefsec", o.sec, 5, " s")}</div>`}
+      <div class="instelrij"><span>Herhalingen</span>${stapper("herh:aantal", o.herh ? o.herh.aantal : "uit", 1, o.herh ? "×" : "")}</div>
+      ${o.herh ? `<div class="instelrij"><span>Aan</span>${stapper("herh:aan", o.herh.aan, 1, " s")}</div>
+      <div class="instelrij"><span>Rust</span>${stapper("herh:los", o.herh.los, 1, " s")}</div>
+      <label class="veld"><span>De stem zegt bij aan</span><input data-veld="herh:aanTekst" value="${e(o.herh.aanTekst)}" autocomplete="off"></label>
+      <label class="veld"><span>De stem zegt bij rust</span><input data-veld="herh:losTekst" value="${e(o.herh.losTekst)}" autocomplete="off"></label>
+      <p class="hint">Totaal ${mmss(herhDuur(o.herh))} min. De app telt per herhaling af en zegt wanneer je moet aanspannen en loslaten.</p>` : ""}
       <label class="veld"><span>Zwaarte (MET)</span><input data-veld="met" value="${fmt(o.met)}" inputmode="decimal" class="kort" autocomplete="off"></label>
       <p class="hint" id="kcalUitleg">${kcalUitleg(o)}</p>
       <button class="knop gevaar breed" data-actie="verwijderOefening">Oefening verwijderen</button>`,
@@ -392,13 +434,20 @@ function faseBegint(hoorbaar) {
   const f = huidig();
   if (f.soort !== "klaar" && !spel.start) spel.start = spel.faseStart;
   spel.piepjes = new Set();
+  const ds0 = f.soort === "oefening" ? deelstap(f, 0) : null;
+  spel.deel = ds0?.sleutel ?? null;
   if (hoorbaar) {
     const vj = volgendeOefIndex(spel.i);
     const volgendeTitel = vj >= 0 ? oef(spel.fasen[vj].oef).titel : "";
     const vorige = spel.fasen[spel.i - 1];
     if (f.soort === "klaar") spreek(`Maak je klaar. Eerst: ${volgendeTitel}`);
     else if (f.soort === "pauze") { piep(520, 0.25); spreek(`Pauze. Hierna: ${volgendeTitel}`); }
-    else { piep(1040, 0.35); if (!vorige || vorige.soort === "oefening") spreek(oef(f.oef).titel); }
+    else {
+      piep(1040, 0.35);
+      const titelErbij = !vorige || vorige.soort === "oefening";
+      if (ds0) spreek(titelErbij ? `${oef(f.oef).titel}. ${ds0.tekst}` : ds0.tekst);
+      else if (titelErbij) spreek(oef(f.oef).titel);
+    }
   }
   tekenSpeler();
 }
@@ -419,7 +468,12 @@ function tik() {
   if (gewisseld) faseBegint(gewisseld === 1 && !document.hidden);
   const rest = huidig().sec - (nu - spel.faseStart) / 1000;
   const tel = Math.ceil(rest);
-  if (tel >= 1 && tel <= 3 && !spel.piepjes.has(tel)) {
+  const ds = huidig().soort === "oefening" ? deelstap(huidig(), Math.max(0, (nu - spel.faseStart) / 1000)) : null;
+  if (ds && ds.sleutel !== spel.deel) {
+    spel.deel = ds.sleutel;
+    if (!document.hidden) { piep(ds.aan ? 880 : 620, 0.15); spreek(ds.tekst); }
+  }
+  if (!ds && tel >= 1 && tel <= 3 && !spel.piepjes.has(tel)) {
     spel.piepjes.add(tel);
     if (!document.hidden && !spreektNu()) piep(880, 0.12);
   }
@@ -483,7 +537,7 @@ function tekenSpeler() {
     </div>
     <div class="voortgang"><div id="spBalk"></div></div>
     <div class="speler-midden">
-      <div class="speler-label">${spel.pauzeVanaf ? "Gepauzeerd" : label}</div>
+      <div class="speler-label" id="spLabel">${spel.pauzeVanaf ? "Gepauzeerd" : label}</div>
       <div class="ring">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-achter" cx="50" cy="50" r="46"/><circle id="spRing" class="ring-voor" cx="50" cy="50" r="46" stroke-dasharray="${OMTREK}"/></svg>
         ${plaatje(o, "groot")}
@@ -512,7 +566,13 @@ function tekenTijd() {
   const later = spel.fasen.slice(spel.i + 1).reduce((s, x) => s + x.sec, 0);
   const totaal = spel.fasen.reduce((s, x) => s + x.sec, 0);
   const st = stand();
-  $("#spTel").textContent = rest >= 60 ? mmss(Math.ceil(rest)) : String(Math.ceil(rest));
+  const ds = f.soort === "oefening" ? deelstap(f, v) : null;
+  const tel = ds ? ds.rest : rest;
+  $("#spTel").textContent = tel >= 60 ? mmss(Math.ceil(tel)) : String(Math.ceil(tel));
+  if (ds) {
+    $(".speler").classList.toggle("deel-los", !ds.aan);
+    if (!spel.pauzeVanaf) $("#spLabel").textContent = `${ds.tekst} · ${ds.nr}/${ds.aantal}`;
+  }
   $("#spRing").style.strokeDashoffset = String(OMTREK * (v / f.sec));
   $("#spRest").textContent = mmss(rest + later);
   $("#spBalk").style.width = `${(100 * (totaal - rest - later)) / totaal}%`;
@@ -630,7 +690,7 @@ function openKiezer() {
     <div class="vel-kop"><strong>Oefening toevoegen</strong><button class="knop accent" data-actie="sluitKiezer">Klaar</button></div>
     <ul class="lijst">${S.oefeningen.map((o) => `<li><button class="rij" data-actie="voegToe" data-id="${o.id}">
       ${plaatje(o, "klein")}
-      <span class="rij-tekst"><strong>${e(o.titel)}</strong><span class="zacht">${o.sec} s · ± ${fmt(kcalVoor(o.met, o.sec))} kcal</span></span>
+      <span class="rij-tekst"><strong>${e(o.titel)}</strong><span class="zacht">${duurTekst(o)} · ± ${fmt(kcalVoor(o.met, duurVan(o, o.sec)))} kcal</span></span>
       <span class="aantal" data-aantal="${o.id}">${tel(o.id) ? `${tel(o.id)}×` : ""}</span><span class="plus">+</span></button></li>`).join("")}</ul>
   </div>`;
   $("#kiezer").hidden = false;
@@ -762,6 +822,15 @@ function stap(veld, delta) {
   else if (veld === "rondes") { const r = routine(nav.id); r.rondes = grens(r.rondes + delta, 1, 10); }
   else if (veld === "pauze") { const r = routine(nav.id); r.pauze = grens(r.pauze + delta, 0, 60); }
   else if (veld === "oefsec") { const o = oef(nav.id); o.sec = grens(o.sec + delta, 5, 600); }
+  else if (veld.startsWith("herh:")) {
+    const o = oef(nav.id), k = veld.slice(5);
+    if (k === "aantal") {
+      const n = grens((o.herh?.aantal || 0) + delta, 0, 50);
+      if (n) o.herh = { aan: 10, los: 5, aanTekst: "Aanspannen", losTekst: "Los", ...o.herh, aantal: n };
+      else delete o.herh;
+    } else if (o.herh) o.herh[k] = grens(o.herh[k] + delta, k === "aan" ? 1 : 0, 300);
+    if (o.herh) o.sec = herhDuur(o.herh);
+  }
   else if (veld === "inst:aftellen") S.inst.aftellen = grens(S.inst.aftellen + delta, 0, 30);
   else if (veld === "inst:pauze") S.inst.pauze = grens(S.inst.pauze + delta, 0, 60);
   bewaar();
@@ -774,6 +843,7 @@ document.addEventListener("input", (ev) => {
   if (!veld || el.type === "file" || el.type === "checkbox") return;
   const v = el.value;
   if (veld === "routinenaam") routine(nav.id).naam = v.trim() || "Routine";
+  else if (veld.startsWith("herh:")) { const o = oef(nav.id); if (o.herh) o.herh[veld.slice(5)] = v.trim(); }
   else if (["titel", "emoji", "omschrijving"].includes(veld)) oef(nav.id)[veld] = veld === "titel" ? v.trim() || "Oefening" : v;
   else if (veld === "met") { const n = getal(v); if (n >= 1 && n <= 20) { oef(nav.id).met = n; $("#kcalUitleg").textContent = kcalUitleg(oef(nav.id)); } }
   else if (veld === "gewicht") { const n = getal(v); if (n >= 30 && n <= 300) { S.inst.gewicht = n; S.inst.gewichtGezet = true; } }
