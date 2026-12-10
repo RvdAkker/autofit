@@ -1,0 +1,30 @@
+# Autofit
+
+Web-app (PWA) met fitness-routines voor in de geparkeerde auto; eenvoudige eigen variant van Sworkit. Alleen voor de iPhone (Safari › Zet op beginscherm). Voertaal Nederlands.
+
+## Opzet
+- Statisch, geen build-stap: `index.html`, `style.css`, `app.js` (ES-module), `sw.js` (offline), `manifest.webmanifest`, iconen (`icon-180/192/512.png`).
+- Opslag lokaal per apparaat: localStorage `autofit.oefeningen`, `autofit.routines`, `autofit.instellingen`, `autofit.logboek`, `autofit.thema` (gewone tekst "licht"/"donker"). Foto's in IndexedDB `autofit` › store `fotos` (Blob, sleutel = oefening-id, vierkant 512 px JPEG via `verklein()`). Sleutels niet hernoemen, anders zijn gegevens weg.
+- `STANDAARD_OEFENINGEN` en `STANDAARD_ROUTINES` gelden alleen bij eerste gebruik; daarna staat alles in localStorage. Back-up via Instellingen (JSON met foto's als data-URL; delen via `navigator.share`).
+- Schermen: Routines (lijst met ▶, bewerken + Start), Oefeningen (titel, emoji of foto, omschrijving, standaardduur, MET), Logboek (deze week + lijst), Instellingen. Navigatie via `nav` en `toon()`; knoppen via `data-actie` (één click-listener), velden via `data-veld`.
+- Calorieën: actieve kcal = (MET − 1) × gewicht × uren (`kcalVoor`). Pauzes tellen niet mee. Zittende oefeningen hebben MET 1,3 tot 4; bewust lager dan Sworkit.
+
+## Speler
+- Routine → fasen (`fasenVan`): oefening, pauze, oefening, …, ook tussen de rondes; aftellen (`klaar`) vooraan.
+- Timer rekent met `Date.now()` (`faseStart`), niet met tikken: na het wegleggen van de telefoon worden gemiste fasen ingehaald (zonder geluid). Handmatige pauze schuift `faseStart` op en telt niet mee.
+- Tijdens de pauze staat de volgende oefening al in beeld. Stem (speechSynthesis, nl-NL), piepjes bij 3-2-1 (Web Audio), scherm aan (Wake Lock).
+- Een nieuwe service worker herlaadt de pagina niet midden in een training (`herladenNaSpel`).
+
+## Apple Gezondheid
+- Een web-app kan niet naar HealthKit schrijven. Daarom opent het eindscherm (en het logboek) `shortcuts://run-shortcut?name=<opdracht>&input=text&text=<JSON>`.
+- JSON: `soort` (HIIT), `start` en `eind` (lokaal, "yyyy-MM-dd HH:mm:ss"), `minuten` (1 decimaal), `seconden`, `kcal`, `routine`. Duur = actieve tijd zonder aftellen en handmatige pauzes.
+- De opdracht (standaardnaam "Autofit naar Gezondheid") maakt Remco zelf; de stappen staan in Instellingen (`UITLEG_OPDRACHT`). Kern: woordenboek uit invoer → waarden `start`, `minuten`, `kcal` → Log Workout, type HIIT. Bekend: de duur van Log Workout valt soms op 0 s of 5 min.
+- Status per training in het logboek: `null` (nog niet), `"verstuurd"` (Opdrachten geopend; of het lukte weet de app niet), `"watch"` (Watch heeft gemeten).
+- Apple Watch Ultra: losse achtergrondmetingen van de hartslag verschijnen vanzelf bij de workout. Echte meting = HIIT op de Watch starten en in de app "Niet opslaan, mijn Watch heeft gemeten" kiezen (anders dubbel).
+
+## Online
+- GitHub: RvdAkker/autofit. GitHub Pages vanaf `main`: https://rvdakker.github.io/autofit/ (gratis Pages kan alleen als de repository openbaar is). `noindex` staat in de `<head>`.
+
+## Let op
+- Verhoog `VERSIE` in `sw.js` bij elke wijziging. Instellingen toont de versie uit de cachenaam.
+- Lokaal testen: `python3 -m http.server 8765` in deze map, dan http://localhost:8765.

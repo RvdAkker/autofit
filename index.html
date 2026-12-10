@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Autofit</title>
+<meta name="description" content="Fitness-routines voor in de auto, met koppeling naar Apple Gezondheid">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Autofit">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Thema zetten vóór het tekenen (geen witte flits): eigen keuze, anders dat van het systeem. Verder in app.js.
+  try { document.documentElement.dataset.thema = localStorage.getItem("autofit.thema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "donker" : "licht"); } catch {}
+</script>
+</head>
+<body>
+<header class="kop">
+  <button id="terug" class="knop" hidden aria-label="Terug">‹ Terug</button>
+  <h1 id="titel">Routines</h1>
+  <button id="btnThema" class="thema" title="Wissel tussen licht en donker" aria-label="Wissel tussen licht en donker">🌙</button>
+</header>
+
+<main id="scherm"></main>
+
+<nav class="tabs" aria-label="Onderdelen">
+  <button data-tab="routines"><span aria-hidden="true">⏱️</span>Routines</button>
+  <button data-tab="oefeningen"><span aria-hidden="true">🏋️</span>Oefeningen</button>
+  <button data-tab="logboek"><span aria-hidden="true">📒</span>Logboek</button>
+  <button data-tab="instellingen"><span aria-hidden="true">⚙️</span>Instellingen</button>
+</nav>
+
+<section id="speler" hidden aria-label="Training"></section>
+<div id="kiezer" hidden></div>
+<div id="melding" class="melding" role="status" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
