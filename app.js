@@ -348,7 +348,7 @@ function schermInstellingen() {
       <details class="uitleg"><summary>Hartslag en Apple Watch</summary>${UITLEG_WATCH}</details>
 
       <h2>Back-up</h2>
-      <p class="hint">Alles staat alleen op deze iPhone. Maak af en toe een back-up (ook van je foto's).</p>
+      <p class="hint">Alles staat alleen op deze iPhone. Maak af en toe een back-up (ook van je foto's). Importeren zet een back-up terug (vervangt alles) of voegt een pakket met oefeningen en routines toe (vult aan).</p>
       <div class="knoppenrij">
         <button class="knop" data-actie="exporteer">Exporteren</button>
         <label class="knop">Importeren<input type="file" accept="application/json,.json" data-veld="import" hidden></label>
@@ -714,8 +714,9 @@ async function exporteer() {
 }
 async function importeer(bestand) {
   let data;
-  try { data = JSON.parse(await bestand.text()); } catch { return meld("Dit is geen geldig back-upbestand"); }
-  if (data?.autofit !== 1 || !Array.isArray(data.oefeningen) || !Array.isArray(data.routines)) return meld("Dit is geen Autofit-back-up");
+  try { data = JSON.parse(await bestand.text()); } catch { return meld("Dit is geen geldig Autofit-bestand"); }
+  if (data?.autofit !== 1 || !Array.isArray(data.oefeningen) || !Array.isArray(data.routines)) return meld("Dit is geen Autofit-bestand");
+  if (data.pakket) return voegPakketToe(data);
   if (!confirm("Alle huidige oefeningen, routines en het logboek vervangen door deze back-up?")) return;
   S.oefeningen = data.oefeningen;
   S.routines = data.routines;
@@ -726,6 +727,21 @@ async function importeer(bestand) {
   for (const [id, url] of Object.entries(data.fotos || {})) await zetFoto(id, await (await fetch(url)).blob());
   meld("Back-up teruggezet");
   toon();
+}
+// Pakket (JSON met "pakket": naam): oefeningen, routines en foto's toevoegen naast wat er al is.
+// Wat al bestaat (zelfde id) blijft zoals het is; een foto komt er alleen bij als de oefening er nog geen heeft.
+async function voegPakketToe(data) {
+  const nieuweOef = data.oefeningen.filter((o) => o?.id && o.titel && !oef(o.id));
+  const nieuweRoutines = data.routines.filter((r) => r?.id && Array.isArray(r.items) && !routine(r.id));
+  const fotos = Object.entries(data.fotos || {}).filter(([id]) => !fotoUrl.has(id) && (oef(id) || nieuweOef.some((o) => o.id === id)));
+  if (!nieuweOef.length && !nieuweRoutines.length && !fotos.length) return meld("Alles uit dit pakket staat er al");
+  if (!confirm(`"${data.pakket}" toevoegen: ${nieuweOef.length} oefeningen, ${nieuweRoutines.length} routines en ${fotos.length} foto's? Wat je al hebt, blijft staan.`)) return;
+  S.oefeningen.push(...nieuweOef);
+  S.routines.push(...nieuweRoutines);
+  bewaar();
+  for (const [id, url] of fotos) await zetFoto(id, await (await fetch(url)).blob());
+  meld(`"${data.pakket}" toegevoegd`);
+  ga("routines");
 }
 
 // ── Gebeurtenissen ──
