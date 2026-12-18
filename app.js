@@ -359,21 +359,21 @@ function schermInstellingen() {
 
 const UITLEG_OPDRACHT = `<ol class="stappen">
   <li>Open <b>Opdrachten</b> en tik op <b>+</b>. Noem de opdracht precies zoals hierboven (<b>Autofit naar Gezondheid</b>).</li>
-  <li>Voeg <b>Haal woordenboek op uit invoer</b> toe (zoek op <i>woordenboek</i>; Engels: Get Dictionary from Input). Tik op het blauwe invoerwoord en kies <b>Invoer opdracht</b> (Shortcut Input).</li>
-  <li>Voeg drie keer <b>Haal woordenboekwaarde op</b> toe (Get Dictionary Value), met als sleutel <code>start</code>, <code>minuten</code> en <code>kcal</code>, telkens uit het woordenboek van stap 2.</li>
-  <li>Voeg <b>Log workout</b> toe (zoek op <i>workout</i>, categorie Gezondheid). Kies als type <b>Intervaltraining met hoge intensiteit</b> (HIIT).
-    Vul in: <b>Datum</b> = waarde van <code>start</code>, <b>Duur</b> = waarde van <code>minuten</code> (eenheid minuten), <b>Calorieën</b> = waarde van <code>kcal</code> (eenheid kcal).
-    Tik op een veld, kies <i>Selecteer variabele</i> en tik op de juiste actie erboven.</li>
+  <li>Voeg <b>Haal woordenboek op uit</b> toe en kies als invoer <b>Invoer opdracht</b>. Deze actie heb je maar één keer nodig.</li>
+  <li>Voeg <b>Leg work-out vast</b> toe (zoek op <i>work-out</i>) en kies als type <b>High Intensity Interval Training</b>. Tik op het pijltje › om alle velden te zien.</li>
+  <li>Vul de velden met de variabele <b>Woordenboek</b> uit stap 2, elk met een eigen sleutel. Tik op het veld, kies <i>Selecteer variabele</i> en tik op Woordenboek. Tik daarna op het ingevoegde label Woordenboek en vul de sleutel in:
+    <br><b>Datum</b>: sleutel <code>start</code>
+    <br><b>Duur</b>: sleutel <code>minuten</code>, eenheid minuten
+    <br><b>Calorieën</b>: sleutel <code>kcal</code>, eenheid kcal</li>
   <li>Optioneel: <b>Toon melding</b> met de tekst "Opgeslagen in Gezondheid".</li>
   <li>Tik hierboven op <b>Test de koppeling</b>. De eerste keer vraagt iOS of Opdrachten workouts mag bewaren: sta dat toe.</li>
 </ol>
-<p class="hint">De namen van acties verschillen soms iets per iOS-versie; zoek dan op de woorden tussen haakjes.</p>
 <p><b>Lukt het niet?</b></p>
 <ul class="stappen">
-  <li><b>Duur is 0 s of 5 min:</b> bekend probleem van deze actie. Verwijder Log workout en voeg hem opnieuw toe, of gebruik <code>seconden</code> met eenheid seconden.</li>
-  <li><b>Datum klopt niet:</b> zet <b>Haal datums op uit invoer</b> (Get Dates from Input) tussen de waarde van <code>start</code> en Log workout.</li>
+  <li><b>Kijk wat er binnenkomt:</b> zet tijdelijk <b>Toon resultaat</b> met Woordenboek onder stap 2 en tik op Test de koppeling. Je moet <code>start</code>, <code>minuten</code> en <code>kcal</code> zien. Leeg? Tik bovenaan op <i>Ontvang</i> en zet daar in elk geval <i>Tekst</i> aan.</li>
+  <li><b>Duur is 0 s of 5 min:</b> bekend probleem van deze actie. Verwijder Leg work-out vast en voeg hem opnieuw toe, of gebruik sleutel <code>seconden</code> met eenheid seconden.</li>
+  <li><b>Datum klopt niet:</b> tik op het label bij Datum en kies als type <i>Datum</i>.</li>
   <li><b>Niets in Gezondheid:</b> Gezondheid › je profielfoto › Apps › Opdrachten › zet Workouts aan.</li>
-  <li><b>Geen "Invoer opdracht":</b> tik onderaan de opdracht op ⓘ en zet <i>Toon in deelpaneel</i> aan.</li>
 </ul>
 <p class="hint">Autofit stuurt dit mee: <code>start</code> (2026-12-10 07:17:05), <code>eind</code>, <code>minuten</code>, <code>seconden</code>, <code>kcal</code>, <code>routine</code> en <code>soort</code> (HIIT).</p>`;
 
