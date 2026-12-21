@@ -99,6 +99,12 @@ function deelstap(f, v) {
 // Calorieën: actieve kcal = (MET − 1) × gewicht (kg) × uren. De −1 haalt het verbruik in rust eraf (Gezondheid telt dat apart).
 const kcalVoor = (met, sec) => Math.max(0, met - 1) * S.inst.gewicht * sec / 3600;
 
+// Soort workout voor Gezondheid. Instelbaar per routine; zonder keuze bepaalt de naam het (bijv. "Kettlebell" → krachttraining).
+const SOORTEN = ["High Intensity Interval Training", "Core-training", "Traditionele krachttraining"];
+const SOORT_PER_NAAM = { "auto-oefeningen": "Core-training", "kettlebell": "Traditionele krachttraining", "dumbbells": "Traditionele krachttraining" };
+const soortVoorNaam = (naam) => SOORT_PER_NAAM[String(naam || "").trim().toLowerCase()] || SOORTEN[0];
+const soortVan = (r) => (SOORTEN.includes(r.soort) ? r.soort : soortVoorNaam(r.naam));
+
 // Een routine als reeks fasen: oefening, pauze, oefening, … (ook pauze tussen de rondes, niet na de laatste).
 function fasenVan(r) {
   const items = r.items.filter((it) => oef(it.oef));
@@ -254,6 +260,7 @@ function schermRoutine(r) {
       </div>
       <div class="instelrij"><span>Rondes</span>${stapper("rondes", r.rondes, 1, "")}</div>
       <div class="instelrij"><span>Pauze tussen oefeningen</span>${stapper("pauze", r.pauze, 1, " s")}</div>
+      <label class="instelrij"><span>Soort in Gezondheid</span><select data-veld="soort">${SOORTEN.map((s) => `<option${s === soortVan(r) ? " selected" : ""}>${e(s)}</option>`).join("")}</select></label>
       <ol class="items">${rijen || `<p class="leeg">Nog geen oefeningen. Voeg ze hieronder toe.</p>`}</ol>
       <button class="knop breed" data-actie="openKiezer">+ Oefening toevoegen</button>
       <div class="knoppenrij">
@@ -377,7 +384,14 @@ const UITLEG_OPDRACHT = `<ol class="stappen">
   <li><b>Datum klopt niet:</b> tik op het label bij Datum en kies als type <i>Datum</i>.</li>
   <li><b>Niets in Gezondheid:</b> Gezondheid › je profielfoto › Apps › Opdrachten › zet Workouts aan.</li>
 </ul>
-<p class="hint">Autofit stuurt dit mee: <code>start</code> (2026-12-10 07:17:05), <code>eind</code>, <code>minuten</code>, <code>seconden</code>, <code>kcal</code>, <code>routine</code> en <code>soort</code> (HIIT).</p>`;
+<p><b>Verschillende soorten workout</b> (bijv. Core-training voor de auto, krachttraining voor kettlebell en dumbbells). De soort kies je per routine, onder Pauze. Autofit stuurt hem mee als sleutel <code>soort</code>.</p>
+<ol class="stappen">
+  <li>Voeg na stap 2 <b>Haal woordenboekwaarde op</b> toe: waarde voor sleutel <code>soort</code> in Woordenboek.</li>
+  <li>Voeg <b>Als</b> toe: <i>Woordenboekwaarde bevat Core</i>. Zet je bestaande Leg work-out vast erin en kies type <b>Core-training</b>.</li>
+  <li>Onder <b>Anders</b>: nog een <b>Als</b> met <i>Woordenboekwaarde bevat kracht</i>, met een kopie van Leg work-out vast (tik er lang op › Dupliceer) en type <b>Traditionele krachttraining</b>.</li>
+  <li>Onder het binnenste <b>Anders</b>: een derde kopie met type <b>High Intensity Interval Training</b>. Elke kopie houdt dezelfde velden, ook Afstand 0.</li>
+</ol>
+<p class="hint">Autofit stuurt dit mee: <code>start</code> (2026-12-10 07:17:05), <code>eind</code>, <code>minuten</code>, <code>seconden</code>, <code>kcal</code>, <code>routine</code> en <code>soort</code> (${SOORTEN.join(", ")}).</p>`;
 
 const UITLEG_WATCH = `<ul class="stappen">
   <li><b>Gewoon opslaan:</b> je Watch meet op de achtergrond af en toe je hartslag. Gezondheid toont die losse metingen bij de workout, zolang start en duur kloppen. Een doorlopende meting is het niet.</li>
@@ -391,7 +405,7 @@ function opdrachtLink(data) {
 }
 function gezondheidsLink(l) {
   return opdrachtLink({
-    soort: "HIIT",
+    soort: SOORTEN.includes(l.soort) ? l.soort : soortVoorNaam(l.routine),
     start: lokaal(l.start),
     eind: lokaal(l.start + l.actiefSec * 1000),
     minuten: Math.round(l.actiefSec / 6) / 10,
@@ -402,7 +416,7 @@ function gezondheidsLink(l) {
 }
 function testLink() {
   const eind = Date.now();
-  return opdrachtLink({ soort: "HIIT", start: lokaal(eind - 60000), eind: lokaal(eind), minuten: 1, seconden: 60, kcal: 1, routine: "Test" });
+  return opdrachtLink({ soort: SOORTEN[0], start: lokaal(eind - 60000), eind: lokaal(eind), minuten: 1, seconden: 60, kcal: 1, routine: "Test" });
 }
 
 // ── Speler ──
@@ -421,7 +435,7 @@ function startRoutine(r) {
   const fasen = fasenVan(r);
   if (!fasen.length) return;
   if (S.inst.aftellen > 0) fasen.unshift({ soort: "klaar", sec: S.inst.aftellen });
-  spel = { routine: r.naam, rondes: r.rondes, fasen, i: 0, faseStart: Date.now(), pauzeVanaf: null, gedaan: fasen.map(() => 0), start: null, piepjes: new Set(), klaar: false };
+  spel = { routine: r.naam, soort: soortVan(r), rondes: r.rondes, fasen, i: 0, faseStart: Date.now(), pauzeVanaf: null, gedaan: fasen.map(() => 0), start: null, piepjes: new Set(), klaar: false };
   ontgrendelGeluid();
   vraagWakeLock();
   $("#speler").hidden = false;
@@ -593,7 +607,7 @@ function einde(voltooid, eind) {
   if (voltooid) { piep(1040, 0.5); spreek("Klaar! Goed gedaan."); }
   let l = null;
   if (st.sec >= 10 && spel.start) {
-    l = { id: nieuwId(), routine: spel.routine, start: spel.start, eind, actiefSec: Math.round(st.sec), kcal: Math.round(st.kcal * 10) / 10, oefeningen: aantal, voltooid, gezondheid: null };
+    l = { id: nieuwId(), routine: spel.routine, soort: spel.soort, start: spel.start, eind, actiefSec: Math.round(st.sec), kcal: Math.round(st.kcal * 10) / 10, oefeningen: aantal, voltooid, gezondheid: null };
     S.logboek.unshift(l);
     bewaar();
   }
@@ -610,7 +624,7 @@ function tekenEinde(l, voltooid) {
       </div>
       <div id="eindeKeuze">
         <a class="knop groot accent breed" href="${gezondheidsLink(l)}" data-actie="naarGezondheid" data-id="${l.id}">❤️ Opslaan in Gezondheid</a>
-        <p class="hint">Opdrachten opent even. Tik daarna linksboven op ‹ Autofit om terug te gaan.</p>
+        <p class="hint">Wordt opgeslagen als ${e(l.soort || soortVoorNaam(l.routine))}. Opdrachten opent even; tik daarna linksboven op ‹ Autofit om terug te gaan.</p>
         <button class="knop breed" data-actie="viaWatch" data-id="${l.id}">⌚ Niet opslaan, mijn Watch heeft gemeten</button>
       </div>`
       : `<p class="hint">Te kort om op te slaan.</p>`}
@@ -860,7 +874,11 @@ document.addEventListener("input", (ev) => {
   const veld = el.dataset.veld;
   if (!veld || el.type === "file" || el.type === "checkbox") return;
   const v = el.value;
-  if (veld === "routinenaam") routine(nav.id).naam = v.trim() || "Routine";
+  if (veld === "routinenaam") {
+    const r = routine(nav.id); r.naam = v.trim() || "Routine";
+    const kies = $('[data-veld="soort"]'); if (kies && !r.soort) kies.value = soortVan(r); // zonder eigen keuze volgt de soort de naam
+  }
+  else if (veld === "soort") { const r = routine(nav.id); if (SOORTEN.includes(v)) r.soort = v; }
   else if (veld.startsWith("herh:")) { const o = oef(nav.id); if (o.herh) o.herh[veld.slice(5)] = v.trim(); }
   else if (["titel", "emoji", "omschrijving"].includes(veld)) oef(nav.id)[veld] = veld === "titel" ? v.trim() || "Oefening" : v;
   else if (veld === "met") { const n = getal(v); if (n >= 1 && n <= 20) { oef(nav.id).met = n; $("#kcalUitleg").textContent = kcalUitleg(oef(nav.id)); } }
