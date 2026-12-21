@@ -370,7 +370,7 @@ const UITLEG_OPDRACHT = `<ol class="stappen">
   <li>Voeg <b>Leg work-out vast</b> toe (zoek op <i>work-out</i>) en kies als type <b>High Intensity Interval Training</b>. Tik op het pijltje › om alle velden te zien.</li>
   <li>Vul de velden met de variabele <b>Woordenboek</b> uit stap 2, elk met een eigen sleutel. Tik op het veld, kies <i>Selecteer variabele</i> en tik op Woordenboek. Tik daarna op het ingevoegde label Woordenboek en vul de sleutel in:
     <br><b>Datum</b>: sleutel <code>start</code>
-    <br><b>Duur</b>: sleutel <code>minuten</code>, eenheid minuten
+    <br><b>Duur</b>: sleutel <code>seconden</code>, eenheid seconden (hele getallen; minuten met een decimaal leest iOS soms als 0)
     <br><b>Calorieën</b>: sleutel <code>kcal</code>, eenheid kcal
     <br><b>Afstand</b>: vast <b>0</b> (verplicht, ook bij HIIT; leeg geeft een foutmelding)</li>
   <li>Optioneel: <b>Toon melding</b> met de tekst "Opgeslagen in Gezondheid".</li>
@@ -378,9 +378,10 @@ const UITLEG_OPDRACHT = `<ol class="stappen">
 </ol>
 <p><b>Lukt het niet?</b></p>
 <ul class="stappen">
-  <li><b>Kijk wat er binnenkomt:</b> zet tijdelijk <b>Toon resultaat</b> met Woordenboek onder stap 2 en tik op Test de koppeling. Je moet <code>start</code>, <code>minuten</code> en <code>kcal</code> zien. Leeg? Tik bovenaan op <i>Ontvang</i> en zet daar in elk geval <i>Tekst</i> aan.</li>
+  <li><b>Kijk wat er binnenkomt:</b> zet tijdelijk <b>Toon resultaat</b> met Woordenboek onder stap 2 en tik op Test de koppeling. Je moet <code>start</code>, <code>seconden</code> en <code>kcal</code> zien. Leeg? Tik bovenaan op <i>Ontvang</i> en zet daar in elk geval <i>Tekst</i> aan.</li>
   <li><b>"Er heeft zich een probleem voorgedaan":</b> kijk of <b>Afstand</b> op 0 staat. Een leeg veld laat de actie mislukken.</li>
-  <li><b>Duur is 0 s of 5 min:</b> bekend probleem van deze actie. Verwijder Leg work-out vast en voeg hem opnieuw toe, of gebruik sleutel <code>seconden</code> met eenheid seconden.</li>
+  <li><b>"endDate must be after startDate":</b> de duur komt als 0 binnen. Zet Duur in <i>elke</i> Leg work-out vast op sleutel <code>seconden</code>, eenheid seconden.</li>
+  <li><b>Duur is 0 s of 5 min:</b> bekend probleem van deze actie. Verwijder Leg work-out vast en voeg hem opnieuw toe.</li>
   <li><b>Datum klopt niet:</b> tik op het label bij Datum en kies als type <i>Datum</i>.</li>
   <li><b>Niets in Gezondheid:</b> Gezondheid › je profielfoto › Apps › Opdrachten › zet Workouts aan.</li>
 </ul>
@@ -389,7 +390,7 @@ const UITLEG_OPDRACHT = `<ol class="stappen">
   <li>Voeg na stap 2 <b>Haal woordenboekwaarde op</b> toe: waarde voor sleutel <code>soort</code> in Woordenboek.</li>
   <li>Voeg <b>Als</b> toe: <i>Woordenboekwaarde bevat Core</i>. Zet je bestaande Leg work-out vast erin en kies type <b>Core-training</b>.</li>
   <li>Onder <b>Anders</b>: nog een <b>Als</b> met <i>Woordenboekwaarde bevat kracht</i>, met een kopie van Leg work-out vast (tik er lang op › Dupliceer) en type <b>Traditionele krachttraining</b>.</li>
-  <li>Onder het binnenste <b>Anders</b>: een derde kopie met type <b>High Intensity Interval Training</b>. Elke kopie houdt dezelfde velden, ook Afstand 0.</li>
+  <li>Onder het binnenste <b>Anders</b>: een derde kopie met type <b>High Intensity Interval Training</b>. Elke kopie houdt dezelfde velden; kijk in elke kopie of Duur (<code>seconden</code>) en Afstand (0) gevuld zijn.</li>
 </ol>
 <p class="hint">Autofit stuurt dit mee: <code>start</code> (2026-12-10 07:17:05), <code>eind</code>, <code>minuten</code>, <code>seconden</code>, <code>kcal</code>, <code>routine</code> en <code>soort</code> (${SOORTEN.join(", ")}).</p>`;
 
