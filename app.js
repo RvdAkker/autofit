@@ -216,12 +216,10 @@ function schermRoutines() {
   const banner = S.inst.gewichtGezet ? "" : `<button class="banner" data-actie="naarInstellingen">Vul je gewicht in bij Instellingen voor een betere calorieschatting (nu ${fmt(S.inst.gewicht)} kg) ›</button>`;
   const kaarten = S.routines.map((r) => {
     const t = totalen(r);
-    const emoji = [...new Set(r.items.map((it) => oef(it.oef)?.emoji).filter(Boolean))].slice(0, 4).join(" ");
     return `<div class="kaart">
       <button class="kaart-hoofd" data-actie="openRoutine" data-id="${r.id}">
         <strong>${e(r.naam)}</strong>
-        <span class="zacht">${t.aantal} oefeningen${r.rondes > 1 ? ` × ${r.rondes} rondes` : ""} · ${mmss(t.sec)} min · ± ${Math.round(t.kcal)} kcal</span>
-        <span class="kaart-emoji">${e(emoji)}</span>
+        <span class="zacht">${mmss(t.sec)} min · ± ${Math.round(t.kcal)} kcal · ${t.aantal} oefeningen${r.rondes > 1 ? ` × ${r.rondes}` : ""}</span>
       </button>
       <button class="speel" data-actie="start" data-id="${r.id}" aria-label="Start ${e(r.naam)}" ${t.aantal ? "" : "disabled"}>${ICOON.speel}</button>
     </div>`;
