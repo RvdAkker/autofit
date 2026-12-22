@@ -745,23 +745,35 @@ async function importeer(bestand) {
 }
 // Pakket (JSON met "pakket": naam): oefeningen, routines en foto's toevoegen naast wat er al is.
 // Wat al bestaat (zelfde id) blijft zoals het is; een foto komt er alleen bij als de oefening er nog geen heeft.
-// Uitzondering: "met" ({id: MET}) zet de zwaarte van oefeningen die er al zijn op de waarde uit het pakket.
+// "met" ({id: MET}) zet wel de zwaarte van oefeningen die er al zijn.
+// "bijwerken": true maakt het pakket leidend: oefeningen en routines met hetzelfde id krijgen de versie uit het pakket
+// (bijv. pakketten/alles.json om een eigen set terug te zetten). Foto's, logboek en instellingen blijven altijd staan.
 async function voegPakketToe(data) {
-  const nieuweOef = data.oefeningen.filter((o) => o?.id && o.titel && !oef(o.id));
-  const nieuweRoutines = data.routines.filter((r) => r?.id && Array.isArray(r.items) && !routine(r.id));
+  const anders = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+  const pOef = data.oefeningen.filter((o) => o?.id && o.titel);
+  const pRoutines = data.routines.filter((r) => r?.id && Array.isArray(r.items));
+  const nieuweOef = pOef.filter((o) => !oef(o.id));
+  const nieuweRoutines = pRoutines.filter((r) => !routine(r.id));
+  const andereOef = data.bijwerken === true ? pOef.filter((o) => oef(o.id) && anders(oef(o.id), o)) : [];
+  const andereRoutines = data.bijwerken === true ? pRoutines.filter((r) => routine(r.id) && anders(routine(r.id), r)) : [];
   const fotos = Object.entries(data.fotos || {}).filter(([id]) => !fotoUrl.has(id) && (oef(id) || nieuweOef.some((o) => o.id === id)));
-  const metten = Object.entries(data.met || {}).filter(([id, m]) => oef(id) && typeof m === "number" && m >= 1 && m <= 20 && oef(id).met !== m);
-  if (!nieuweOef.length && !nieuweRoutines.length && !fotos.length && !metten.length) return meld("Alles uit dit pakket staat er al");
-  const delen = [[nieuweOef.length, "oefeningen"], [nieuweRoutines.length, "routines"], [fotos.length, "foto's"]].filter(([n]) => n).map(([n, w]) => `${n} ${w}`);
-  const metTekst = `bij ${metten.length} oefeningen die je al hebt de zwaarte (MET) aanpassen`;
-  const vraag = delen.length ? `"${data.pakket}" toevoegen: ${delen.join(", ")}?${metten.length ? ` En ${metTekst}.` : ""}` : `"${data.pakket}": ${metTekst}?`;
-  if (!confirm(`${vraag} Verder blijft alles staan.`)) return;
+  const metten = Object.entries(data.met || {}).filter(([id, m]) => oef(id) && !andereOef.some((o) => o.id === id) && typeof m === "number" && m >= 1 && m <= 20 && oef(id).met !== m);
+  if (!nieuweOef.length && !nieuweRoutines.length && !fotos.length && !metten.length && !andereOef.length && !andereRoutines.length) return meld("Alles uit dit pakket staat er al");
+  const lijst = (delen) => delen.filter(([n]) => n).map(([n, een, meer]) => `${n} ${n === 1 ? een : meer}`);
+  const zin = (d) => (d.length > 1 ? `${d.slice(0, -1).join(", ")} en ${d.at(-1)}` : d[0]);
+  const toe = lijst([[nieuweOef.length, "oefening", "oefeningen"], [nieuweRoutines.length, "routine", "routines"], [fotos.length, "foto", "foto's"]]);
+  const bij = lijst([[andereOef.length, "oefening", "oefeningen"], [andereRoutines.length, "routine", "routines"]]);
+  const zinnen = [toe.length && `${zin(toe)} toevoegen`, bij.length && `${zin(bij)} bijwerken naar de versie in het pakket`,
+    metten.length && `bij ${metten.length} ${metten.length === 1 ? "oefening" : "oefeningen"} die je al hebt de zwaarte (MET) aanpassen`].filter(Boolean);
+  if (!confirm(`"${data.pakket}": ${zinnen.join("; ")}? Verder blijft alles staan.`)) return;
+  for (const o of andereOef) S.oefeningen[S.oefeningen.indexOf(oef(o.id))] = o;
+  for (const r of andereRoutines) S.routines[S.routines.indexOf(routine(r.id))] = r;
   for (const [id, m] of metten) oef(id).met = m;
   S.oefeningen.push(...nieuweOef);
   S.routines.push(...nieuweRoutines);
   bewaar();
   for (const [id, url] of fotos) await zetFoto(id, await (await fetch(url)).blob());
-  meld(`"${data.pakket}" toegevoegd${metten.length ? `, ${metten.length} × MET aangepast` : ""}`);
+  meld(`"${data.pakket}" verwerkt`);
   ga("routines");
 }
 
