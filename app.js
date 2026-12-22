@@ -749,7 +749,9 @@ async function importeer(bestand) {
 // "bijwerken": true maakt het pakket leidend: oefeningen en routines met hetzelfde id krijgen de versie uit het pakket
 // (bijv. pakketten/alles.json om een eigen set terug te zetten). Foto's, logboek en instellingen blijven altijd staan.
 async function voegPakketToe(data) {
-  const anders = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+  // Vergelijken zonder op de volgorde van de velden te letten (een veld dat in de app is gezet, komt achteraan).
+  const vast = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+  const anders = (a, b) => vast(a) !== vast(b);
   const pOef = data.oefeningen.filter((o) => o?.id && o.titel);
   const pRoutines = data.routines.filter((r) => r?.id && Array.isArray(r.items));
   const nieuweOef = pOef.filter((o) => !oef(o.id));
