@@ -158,6 +158,11 @@ async function zetFoto(id, blob) {
   if (fotoUrl.has(id)) URL.revokeObjectURL(fotoUrl.get(id));
   fotoUrl.set(id, URL.createObjectURL(blob));
 }
+async function zelfdeFoto(a, b) {
+  if (!a || !b || a.size !== b.size) return false;
+  const [x, y] = (await Promise.all([a.arrayBuffer(), b.arrayBuffer()])).map((buf) => new Uint8Array(buf));
+  return x.every((v, i) => v === y[i]);
+}
 async function wisFoto(id) {
   await idb("readwrite", (st) => st.delete(id));
   if (fotoUrl.has(id)) URL.revokeObjectURL(fotoUrl.get(id));
@@ -747,7 +752,8 @@ async function importeer(bestand) {
 // Wat al bestaat (zelfde id) blijft zoals het is; een foto komt er alleen bij als de oefening er nog geen heeft.
 // "met" ({id: MET}) zet wel de zwaarte van oefeningen die er al zijn.
 // "bijwerken": true maakt het pakket leidend: oefeningen en routines met hetzelfde id krijgen de versie uit het pakket
-// (bijv. pakketten/alles.json om een eigen set terug te zetten). Foto's, logboek en instellingen blijven altijd staan.
+// (bijv. pakketten/alles.json om een eigen set terug te zetten). Logboek en instellingen blijven altijd staan.
+// Foto's ook, behalve die in "vervangFotos" ([id, …], bijv. een verbeterde afbeelding): die worden vervangen als ze afwijken van het pakket.
 async function voegPakketToe(data) {
   // Vergelijken zonder op de volgorde van de velden te letten (een veld dat in de app is gezet, komt achteraan).
   const vast = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
@@ -759,12 +765,18 @@ async function voegPakketToe(data) {
   const andereOef = data.bijwerken === true ? pOef.filter((o) => oef(o.id) && anders(oef(o.id), o)) : [];
   const andereRoutines = data.bijwerken === true ? pRoutines.filter((r) => routine(r.id) && anders(routine(r.id), r)) : [];
   const fotos = Object.entries(data.fotos || {}).filter(([id]) => !fotoUrl.has(id) && (oef(id) || nieuweOef.some((o) => o.id === id)));
+  const vervangen = [];
+  for (const id of Array.isArray(data.vervangFotos) ? data.vervangFotos : []) {
+    if (!fotoUrl.has(id) || !oef(id) || typeof data.fotos?.[id] !== "string") continue;
+    const nieuw = await (await fetch(data.fotos[id])).blob();
+    if (!(await zelfdeFoto(await idb("readonly", (st) => st.get(id)), nieuw))) vervangen.push([id, nieuw]);
+  }
   const metten = Object.entries(data.met || {}).filter(([id, m]) => oef(id) && !andereOef.some((o) => o.id === id) && typeof m === "number" && m >= 1 && m <= 20 && oef(id).met !== m);
-  if (!nieuweOef.length && !nieuweRoutines.length && !fotos.length && !metten.length && !andereOef.length && !andereRoutines.length) return meld("Alles uit dit pakket staat er al");
+  if (!nieuweOef.length && !nieuweRoutines.length && !fotos.length && !metten.length && !andereOef.length && !andereRoutines.length && !vervangen.length) return meld("Alles uit dit pakket staat er al");
   const lijst = (delen) => delen.filter(([n]) => n).map(([n, een, meer]) => `${n} ${n === 1 ? een : meer}`);
   const zin = (d) => (d.length > 1 ? `${d.slice(0, -1).join(", ")} en ${d.at(-1)}` : d[0]);
   const toe = lijst([[nieuweOef.length, "oefening", "oefeningen"], [nieuweRoutines.length, "routine", "routines"], [fotos.length, "foto", "foto's"]]);
-  const bij = lijst([[andereOef.length, "oefening", "oefeningen"], [andereRoutines.length, "routine", "routines"]]);
+  const bij = lijst([[andereOef.length, "oefening", "oefeningen"], [andereRoutines.length, "routine", "routines"], [vervangen.length, "foto", "foto's"]]);
   const zinnen = [toe.length && `${zin(toe)} toevoegen`, bij.length && `${zin(bij)} bijwerken naar de versie in het pakket`,
     metten.length && `bij ${metten.length} ${metten.length === 1 ? "oefening" : "oefeningen"} die je al hebt de zwaarte (MET) aanpassen`].filter(Boolean);
   if (!confirm(`"${data.pakket}": ${zinnen.join("; ")}? Verder blijft alles staan.`)) return;
@@ -775,6 +787,7 @@ async function voegPakketToe(data) {
   S.routines.push(...nieuweRoutines);
   bewaar();
   for (const [id, url] of fotos) await zetFoto(id, await (await fetch(url)).blob());
+  for (const [id, blob] of vervangen) await zetFoto(id, blob);
   meld(`"${data.pakket}" verwerkt`);
   ga("routines");
 }
