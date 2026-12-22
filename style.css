@@ -194,7 +194,7 @@ main {
 
 /* ── Oefening bewerken ───────────────────────── */
 .fotovak { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px 0 16px; }
-.fotoknoppen { display: flex; gap: 10px; }
+.fotoknoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .veld { display: block; margin: 12px 0; }
 .veld span { display: block; font-size: 13px; color: var(--zacht); margin: 0 4px 4px; }
 .veld input, .veld textarea, .instelrij input:not(.schakel) {

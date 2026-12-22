@@ -11,44 +11,18 @@ const mmss = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor
 const lokaal = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
 const datumTekst = (ms) => new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(ms);
 
-// ── Standaardgegevens (alleen bij eerste gebruik; daarna staat alles in localStorage) ──
-// MET = hoe zwaar een oefening is (1 = stilzitten). Zittend licht ≈ 2, matig ≈ 3, stevig ≈ 4. Schattingen.
-const STANDAARD_OEFENINGEN = [
-  { id: "snellevoeten", titel: "Snelle voeten", emoji: "🏃", met: 4, sec: 30, omschrijving: "Zit op het puntje van de stoel. Tik je voeten zo snel mogelijk afwisselend op de vloer, alsof je sprint." },
-  { id: "boksen", titel: "Boksen", emoji: "🥊", met: 4, sec: 30, omschrijving: "Rug recht, buik aangespannen. Stoot afwisselend links en rechts snel naar voren, zonder je ellebogen op slot te zetten." },
-  { id: "knieheffen", titel: "Knieheffen", emoji: "🦵", met: 3.5, sec: 30, omschrijving: "Zit op het puntje van de stoel en til afwisselend je knieën zo hoog mogelijk op, in een stevig tempo." },
-  { id: "kniecrunch", titel: "Knieën intrekken", emoji: "🔥", met: 3.8, sec: 30, omschrijving: "Leun iets achterover, handen naast je op de stoel. Trek beide knieën naar je borst en zak gecontroleerd terug." },
-  { id: "stuurduwen", titel: "Stuur duwen", emoji: "🚗", met: 3, sec: 20, omschrijving: "Handen op 9 en 3 uur. Duw zo hard mogelijk naar voren en naar elkaar toe, en houd vast. Rustig doorademen." },
-  { id: "stuurtrekken", titel: "Stuur trekken", emoji: "💪", met: 3, sec: 20, omschrijving: "Handen op 9 en 3 uur. Trek het stuur naar je toe alsof je het wilt lostrekken. Schouderbladen naar elkaar, vasthouden." },
-  { id: "ellebogen", titel: "Ellebogen sluiten", emoji: "🦋", met: 2.8, sec: 30, omschrijving: "Handen achter je hoofd, ellebogen wijd. Breng je ellebogen voor je gezicht naar elkaar en weer open." },
-  { id: "rompdraaien", titel: "Romp draaien", emoji: "🌀", met: 2.8, sec: 30, omschrijving: "Armen gekruist voor je borst. Draai je bovenlichaam vlot naar links en rechts; je heupen blijven stil." },
-  { id: "kuitheffen", titel: "Kuitheffen", emoji: "👣", met: 2.5, sec: 30, omschrijving: "Voeten plat op de vloer. Hielen zo hoog mogelijk omhoog en weer neer, in een stevig tempo." },
-  { id: "beenstrekken", titel: "Been strekken", emoji: "🦿", met: 2.8, sec: 30, omschrijving: "Strek één been zo ver als de ruimte toelaat, span je bovenbeen aan, houd twee tellen vast en wissel." },
-  { id: "billen", titel: "Billen aanspannen", emoji: "🍑", met: 2, sec: 30, omschrijving: "Span je bil- en bekkenbodemspieren zo hard mogelijk aan, houd drie tellen vast en ontspan. Herhalen." },
-  { id: "stuurknijpen", titel: "Stuur knijpen", emoji: "✊", met: 1.8, sec: 20, omschrijving: "Knijp zo hard mogelijk in het stuur, drie tellen vast, loslaten. Herhalen." },
-  { id: "schouderrollen", titel: "Schouderrollen", emoji: "🔄", met: 2.3, sec: 30, omschrijving: "Draai je schouders in grote cirkels naar achteren. Halverwege van richting wisselen." },
-  { id: "nek", titel: "Nek strekken", emoji: "🧘", met: 1.5, sec: 40, omschrijving: "Laat je oor rustig naar je schouder zakken, houd tien tellen vast en wissel van kant. Niet forceren." },
-  { id: "ademen", titel: "Diep ademen", emoji: "🌬️", met: 1.3, sec: 60, omschrijving: "Vier tellen in door je neus, vier tellen vast, zes tellen uit door je mond. Schouders laag." },
-  // Herhalingen (herh): de app telt per herhaling af en de stem zegt aanTekst en losTekst. Duur = aantal × (aan + los).
-  { id: "adem360", titel: "360° ademhaling", emoji: "🫁", met: 1.3, sec: 40, herh: { aantal: 4, aan: 4, los: 6, aanTekst: "In", losTekst: "Uit" }, omschrijving: "4 seconden in via je neus, 6 seconden uit via je mond. Ribben rondom uitzetten. Doe dit 4 keer. Span op het laatste moment je buik 10% aan." },
-  { id: "buikaanspanning", titel: "Buikaanspanning", emoji: "⚡", met: 1.8, sec: 90, herh: { aantal: 3, aan: 20, los: 10, aanTekst: "Aanspannen", losTekst: "Rust, vijf kleine pulsen" }, omschrijving: "Licht aanspannen, navel iets intrekken (20 seconden). Doe dit 3 keer. In de 10 seconden rust 5 kleine pulsen voor extra activatie." },
-  { id: "bilactivatie", titel: "Bilactivatie", emoji: "🍑", met: 2, sec: 200, herh: { aantal: 10, aan: 15, los: 5, aanTekst: "Aanspannen", losTekst: "Los" }, omschrijving: "10 herhalingen: 15 seconden je billen aanspannen, 5 seconden los." },
-  { id: "schouderslos", titel: "Schouders los", emoji: "😌", met: 1.3, sec: 30, omschrijving: "Schouders omlaag, kaken los, zachte uitademing. Probeer de nek wat uit te rekken." },
-  { id: "posturereset", titel: "Posture reset", emoji: "🪑", met: 1.3, sec: 30, omschrijving: "Zit rechtop zonder te verstarren. Trek je borst een fractie omhoog. Breng je schouderbladen heel licht naar elkaar toe (2 tot 3%). Adem één keer diep in en laat langzaam los." },
-];
-const STANDAARD_ROUTINES = [
-  { id: "ochtend", naam: "Ochtend in de auto", rondes: 2, pauze: 5, items: [
-    ["snellevoeten", 30], ["boksen", 30], ["knieheffen", 30], ["stuurduwen", 20], ["stuurtrekken", 20],
-    ["kniecrunch", 30], ["rompdraaien", 30], ["kuitheffen", 30], ["ellebogen", 30]].map(([oef, sec]) => ({ oef, sec })) },
-  { id: "kortfel", naam: "Kort en fel", rondes: 1, pauze: 5, items: [
-    ["boksen", 40], ["snellevoeten", 40], ["knieheffen", 40], ["kniecrunch", 40], ["boksen", 40], ["snellevoeten", 40], ["ademen", 30]].map(([oef, sec]) => ({ oef, sec })) },
-  { id: "rekken", naam: "Rustig rekken", rondes: 1, pauze: 5, items: [
-    ["schouderrollen", 30], ["nek", 40], ["rompdraaien", 30], ["beenstrekken", 30], ["ademen", 60]].map(([oef, sec]) => ({ oef, sec })) },
-  { id: "activatie", naam: "Activatie en houding", rondes: 1, pauze: 5, items: [
-    ["adem360", 40], ["buikaanspanning", 90], ["bilactivatie", 200], ["schouderslos", 30], ["posturereset", 30]].map(([oef, sec]) => ({ oef, sec })) },
-];
+// ── Standaardgegevens: standaard.json = Remco's eigen set (gebouwd met pakketten/bron/standaard.py uit pakketten/alles.json) ──
+// Bij eerste gebruik is dat de inhoud van de app; daarna staat alles in localStorage. Wat je zelf niet hebt aangepast,
+// volgt na een update de nieuwe standaard (zie hieronder). Foto's: fotos/<id>.jpg, tenzij je zelf een foto kiest.
+// MET = hoe zwaar een oefening is (1 = stilzitten). Herhalingen (herh): de app telt per herhaling af en de stem zegt
+// aanTekst en losTekst; duur = aantal × (aan + los).
+const STANDAARD = await fetch("standaard.json").then((r) => r.json()).catch(() => ({ oefeningen: [], routines: [], fotos: {}, vorigeFotos: {} }));
+const STANDAARD_OEFENINGEN = STANDAARD.oefeningen;
+const STANDAARD_ROUTINES = STANDAARD.routines;
 const STANDAARD_INST = { gewicht: 80, gewichtGezet: false, pauze: 5, aftellen: 5, stem: true, piep: true, opdracht: "Autofit naar Gezondheid" };
 
+// Vergelijken zonder op de volgorde van de velden te letten (een veld dat in de app is gezet, komt achteraan).
+const vast = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
 function laad(sleutel, standaard) {
   try { const w = localStorage.getItem(sleutel); return w ? JSON.parse(w) : structuredClone(standaard); }
   catch { return structuredClone(standaard); }
@@ -78,6 +52,23 @@ const V1 = ["snellevoeten", "boksen", "knieheffen", "kniecrunch", "stuurduwen", 
   for (const o of STANDAARD_OEFENINGEN) if (!aangeboden.has(o.id)) { if (!oef(o.id)) { S.oefeningen.push(structuredClone(o)); nieuw = true; } aangeboden.add(o.id); }
   for (const r of STANDAARD_ROUTINES) if (!aangeboden.has(r.id)) { if (!routine(r.id)) { S.routines.push(structuredClone(r)); nieuw = true; } aangeboden.add(r.id); }
   localStorage.setItem("autofit.aangeboden", JSON.stringify([...aangeboden]));
+  if (nieuw) bewaar();
+}
+// Wat je zelf niet hebt aangepast, volgt de standaard: na een update krijgt zo'n oefening of routine de nieuwe versie.
+// autofit.standaard = per id de standaardversie (als vaste tekst) die de app het laatst heeft gezien. Is je eigen versie
+// daar nog gelijk aan, dan heb je hem niet aangepast. De eerste keer (nog geen stand) wordt alleen vastgelegd.
+{
+  const stand = laad("autofit.standaard", null);
+  const nieuweStand = { oefeningen: {}, routines: {} };
+  let nieuw = false;
+  for (const [soort, standaard] of [["oefeningen", STANDAARD_OEFENINGEN], ["routines", STANDAARD_ROUTINES]]) {
+    for (const x of standaard) {
+      const tekst = vast(x), oud = stand?.[soort]?.[x.id], i = S[soort].findIndex((y) => y.id === x.id);
+      if (oud && oud !== tekst && i >= 0 && vast(S[soort][i]) === oud) { S[soort][i] = structuredClone(x); nieuw = true; }
+      nieuweStand[soort][x.id] = tekst;
+    }
+  }
+  localStorage.setItem("autofit.standaard", JSON.stringify(nieuweStand));
   if (nieuw) bewaar();
 }
 
@@ -168,6 +159,24 @@ async function wisFoto(id) {
   if (fotoUrl.has(id)) URL.revokeObjectURL(fotoUrl.get(id));
   fotoUrl.delete(id);
 }
+// Standaardfoto's (fotos/<id>.jpg) verschijnen als je zelf geen foto hebt gekozen. "Foto weg" verbergt de standaardfoto
+// (autofit.zonderStandaardfoto); "Standaardfoto" zet hem terug.
+const verborgen = new Set(laad("autofit.zonderStandaardfoto", []));
+const bewaarVerborgen = () => localStorage.setItem("autofit.zonderStandaardfoto", JSON.stringify([...verborgen]));
+const heeftStandaardfoto = (id) => Boolean(STANDAARD.fotos?.[id]);
+const fotoVan = (id) => fotoUrl.get(id) || (heeftStandaardfoto(id) && !verborgen.has(id) ? `fotos/${id}.jpg?${STANDAARD.fotos[id].slice(0, 8)}` : null);
+// Een eigen kopie van een standaardfoto (uit een pakket of back-up) opruimen, zodat een nieuwere standaardfoto
+// zichtbaar wordt. Alleen als de kopie byte voor byte gelijk is aan de huidige of een eerdere standaardfoto.
+async function ruimKopieenOp() {
+  if (!crypto.subtle) return;
+  for (const id of [...fotoUrl.keys()].filter(heeftStandaardfoto)) {
+    try {
+      const blob = await idb("readonly", (st) => st.get(id));
+      const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      if (hash === STANDAARD.fotos[id] || STANDAARD.vorigeFotos?.[id]?.includes(hash)) await wisFoto(id);
+    } catch (fout) { console.warn("Foto opruimen mislukt", id, fout); }
+  }
+}
 // Vierkant bijsnijden en verkleinen tot 512 px (JPEG), zodat de opslag klein blijft.
 function verklein(bestand) {
   return new Promise((ok, fout) => {
@@ -187,7 +196,7 @@ function verklein(bestand) {
   });
 }
 function plaatje(o, klasse = "") {
-  const url = o && fotoUrl.get(o.id);
+  const url = o && fotoVan(o.id);
   return url
     ? `<img class="plaatje ${klasse}" src="${url}" alt="">`
     : `<span class="plaatje emoji ${klasse}" aria-hidden="true">${e(o?.emoji || "💪")}</span>`;
@@ -287,13 +296,15 @@ function schermOefeningen() {
 
 function schermOefening(o) {
   if (!o) { nav.scherm = "lijst"; return schermOefeningen(); }
-  const heeftFoto = fotoUrl.has(o.id);
+  const heeftFoto = Boolean(fotoVan(o.id));
+  const terug = heeftStandaardfoto(o.id) && (fotoUrl.has(o.id) || verborgen.has(o.id));
   return {
     titel: "Oefening",
     html: `<div class="fotovak">${plaatje(o, "groot")}
         <div class="fotoknoppen">
           <label class="knop">${heeftFoto ? "Andere foto" : "Foto kiezen"}<input type="file" accept="image/*" data-veld="foto" hidden></label>
           ${heeftFoto ? `<button class="knop" data-actie="fotoWeg">Foto weg</button>` : ""}
+          ${terug ? `<button class="knop" data-actie="standaardfoto">Standaardfoto</button>` : ""}
         </div></div>
       <label class="veld"><span>Titel</span><input data-veld="titel" value="${e(o.titel)}" autocomplete="off"></label>
       <label class="veld"><span>Emoji (als er geen foto is)</span><input data-veld="emoji" value="${e(o.emoji)}" autocomplete="off" class="kort"></label>
@@ -745,18 +756,18 @@ async function importeer(bestand) {
   bewaar();
   for (const id of [...fotoUrl.keys()]) await wisFoto(id);
   for (const [id, url] of Object.entries(data.fotos || {})) await zetFoto(id, await (await fetch(url)).blob());
+  await ruimKopieenOp();
   meld("Back-up teruggezet");
   toon();
 }
 // Pakket (JSON met "pakket": naam): oefeningen, routines en foto's toevoegen naast wat er al is.
 // Wat al bestaat (zelfde id) blijft zoals het is; een foto komt er alleen bij als de oefening er nog geen heeft.
 // "met" ({id: MET}) zet wel de zwaarte van oefeningen die er al zijn.
+// Een standaardfoto (fotos/) krijgt geen kopie uit een pakket.
 // "bijwerken": true maakt het pakket leidend: oefeningen en routines met hetzelfde id krijgen de versie uit het pakket
 // (bijv. pakketten/alles.json om een eigen set terug te zetten). Logboek en instellingen blijven altijd staan.
 // Foto's ook, behalve die in "vervangFotos" ([id, …], bijv. een verbeterde afbeelding): die worden vervangen als ze afwijken van het pakket.
 async function voegPakketToe(data) {
-  // Vergelijken zonder op de volgorde van de velden te letten (een veld dat in de app is gezet, komt achteraan).
-  const vast = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   const anders = (a, b) => vast(a) !== vast(b);
   const pOef = data.oefeningen.filter((o) => o?.id && o.titel);
   const pRoutines = data.routines.filter((r) => r?.id && Array.isArray(r.items));
@@ -764,7 +775,7 @@ async function voegPakketToe(data) {
   const nieuweRoutines = pRoutines.filter((r) => !routine(r.id));
   const andereOef = data.bijwerken === true ? pOef.filter((o) => oef(o.id) && anders(oef(o.id), o)) : [];
   const andereRoutines = data.bijwerken === true ? pRoutines.filter((r) => routine(r.id) && anders(routine(r.id), r)) : [];
-  const fotos = Object.entries(data.fotos || {}).filter(([id]) => !fotoUrl.has(id) && (oef(id) || nieuweOef.some((o) => o.id === id)));
+  const fotos = Object.entries(data.fotos || {}).filter(([id]) => !fotoUrl.has(id) && !heeftStandaardfoto(id) && (oef(id) || nieuweOef.some((o) => o.id === id)));
   const vervangen = [];
   for (const id of Array.isArray(data.vervangFotos) ? data.vervangFotos : []) {
     if (!fotoUrl.has(id) || !oef(id) || typeof data.fotos?.[id] !== "string") continue;
@@ -834,7 +845,14 @@ document.addEventListener("click", async (ev) => {
       S.oefeningen.push(n); bewaar(); ga("oefeningen", "oefening", n.id);
       const t = $('[data-veld="titel"]'); t?.focus(); t?.select(); return;
     }
-    case "fotoWeg": await wisFoto(o.id); return toon();
+    case "fotoWeg":
+      if (fotoUrl.has(o.id)) await wisFoto(o.id);
+      if (heeftStandaardfoto(o.id)) { verborgen.add(o.id); bewaarVerborgen(); }
+      return toon();
+    case "standaardfoto":
+      if (fotoUrl.has(o.id)) await wisFoto(o.id);
+      verborgen.delete(o.id); bewaarVerborgen();
+      return toon();
     case "verwijderOefening": {
       const gebruikt = S.routines.filter((x) => x.items.some((it) => it.oef === o.id));
       const extra = gebruikt.length ? ` Hij wordt ook uit ${gebruikt.length === 1 ? "1 routine" : `${gebruikt.length} routines`} gehaald.` : "";
@@ -973,6 +991,7 @@ async function toonVersie() {
 // ── Start ──
 toonThema();
 await laadFotos();
+await ruimKopieenOp();
 toon();
 new MutationObserver(() => { if (nav.tab === "instellingen") toonVersie(); }).observe($("#scherm"), { childList: true });
 

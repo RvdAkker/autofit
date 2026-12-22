@@ -1,7 +1,7 @@
 """Bouwt pakketten/7min-42.json: 7-minutenworkout en 42-krachtroutine (importeren via Instellingen › Importeren).
 
 Gebruik (vanuit de map van de repository):  python3 pakketten/bron/7min-42.py
-Foto's staan in pakketten/bron/fotos/<id>.jpg (512 × 512):
+Foto's staan in fotos/<id>.jpg (map van de app) (512 × 512):
 - uitsnedes uit Remco's eigen afbeelding "De 42-krachtroutine";
 - eigen tekeningen (teken.py; als png renderen en naar jpg omzetten) voor de 7-minutenoefeningen die daar niet in staan.
 Pas je een MET-waarde aan, zet hem dan in de oefening hieronder; het pakket zet hem ook bij oefeningen die er al zijn.
@@ -46,7 +46,7 @@ ids = {x["id"] for x in OEF}
 assert all(i["oef"] in ids for rt in ROUTINES for i in rt["items"]), "onbekende oefening"
 fotos = {}
 for id in sorted(ids):
-    with open(os.path.join(HIER, "fotos", id + ".jpg"), "rb") as f:
+    with open(os.path.join(HIER, "..", "..", "fotos", id + ".jpg"), "rb") as f:
         fotos[id] = "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
 
 # Bijgestelde zwaartes (december 2026) voor oefeningen die er al kunnen zijn, plus alles uit dit pakket.
