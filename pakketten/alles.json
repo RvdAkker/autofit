@@ -534,7 +534,7 @@
    "naam": "7-minutenworkout",
    "rondes": 1,
    "pauze": 5,
-   "soort": "Core-training",
+   "soort": "Traditionele krachttraining",
    "items": [
     {
      "oef": "7m-jumpingjacks",
@@ -595,7 +595,7 @@
    "naam": "42-krachtroutine",
    "rondes": 1,
    "pauze": 5,
-   "soort": "Core-training",
+   "soort": "Traditionele krachttraining",
    "items": [
     {
      "oef": "42-sls-l",

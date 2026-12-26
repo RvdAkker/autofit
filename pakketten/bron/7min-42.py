@@ -36,7 +36,7 @@ OEF = [
   o("42-legraise-r", "Side leg raise rechts", "🦵", 3, 75, "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."),
   o("42-glutebridge", "Glute bridge", "🌉", 3.5, 90, "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 4 s per herhaling)."),
 ]
-def r(id, naam, items): return {"id": id, "naam": naam, "rondes": 1, "pauze": 5, "soort": "Core-training", "items": [{"oef": i, "sec": s} for i, s in items]}
+def r(id, naam, items): return {"id": id, "naam": naam, "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": i, "sec": s} for i, s in items]}
 ROUTINES = [
   r("zevenminuten", "7-minutenworkout", [(i, 30) for i in ["7m-jumpingjacks", "7m-wallsit", "7m-pushup", "7m-crunch", "7m-stepup", "squat", "7m-dip", "plank", "7m-hogeknieen", "7m-lunge", "7m-pushuprotatie", "zijplank-l", "zijplank-r"]]),
   r("kracht42", "42-krachtroutine", [("42-sls-l", 110), ("42-sls-r", 110), ("42-stepup-l", 90), ("42-stepup-r", 90), ("kb-swing", 50), ("squat", 90), ("plank", 21),
