@@ -47,14 +47,21 @@
   {"id": "42-stepup-r", "titel": "Step-up rechts", "emoji": "🪜", "met": 5.5, "sec": 90, "omschrijving": "21 herhalingen: rechtervoet op een stevige verhoging, duw je omhoog vanuit je rechterhak tot je rechtop staat en zak gecontroleerd terug (± 4 s per herhaling)."},
   {"id": "42-legraise-l", "titel": "Side leg raise links", "emoji": "🦵", "met": 3, "sec": 75, "omschrijving": "21 herhalingen. Lig op je rechterzij, til je linkerbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."},
   {"id": "42-legraise-r", "titel": "Side leg raise rechts", "emoji": "🦵", "met": 3, "sec": 75, "omschrijving": "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."},
-  {"id": "42-glutebridge", "titel": "Glute bridge", "emoji": "🌉", "met": 3.5, "sec": 90, "omschrijving": "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 4 s per herhaling)."}
+  {"id": "42-glutebridge", "titel": "Glute bridge", "emoji": "🌉", "met": 3.5, "sec": 90, "omschrijving": "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 4 s per herhaling)."},
+  {"id": "sls10-l", "titel": "Single leg squat links (10×)", "emoji": "🦩", "met": 6, "sec": 50, "omschrijving": "10 herhalingen op je linkerbeen, rustig tempo (± 5 s per herhaling). Rechterbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."},
+  {"id": "sls10-r", "titel": "Single leg squat rechts (10×)", "emoji": "🦩", "met": 6, "sec": 50, "omschrijving": "10 herhalingen op je rechterbeen, rustig tempo (± 5 s per herhaling). Linkerbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."},
+  {"id": "kuit-l", "titel": "Kuitheffen links", "emoji": "🦶", "met": 3, "sec": 45, "omschrijving": "Op je linkerbeen, vingertoppen tegen de muur. In 1 tel op je tenen, 1 tel vast, langzaam terug. Knie gestrekt. Stop bij enkelpijn."},
+  {"id": "kuit-r", "titel": "Kuitheffen rechts", "emoji": "🦶", "met": 3, "sec": 45, "omschrijving": "Op je rechterbeen, vingertoppen tegen de muur. In 1 tel op je tenen, 1 tel vast, langzaam terug. Knie gestrekt. Stop bij enkelpijn."},
+  {"id": "balans-l", "titel": "Op één been staan links", "emoji": "⚖️", "met": 2, "sec": 30, "omschrijving": "Sta op je linkerbeen, knie licht gebogen, je rechtervoet los van de grond. Heupen recht, blik vooruit. Te makkelijk? Sluit je ogen. Blijf bij een muur om je op te vangen."},
+  {"id": "balans-r", "titel": "Op één been staan rechts", "emoji": "⚖️", "met": 2, "sec": 30, "omschrijving": "Sta op je rechterbeen, knie licht gebogen, je linkervoet los van de grond. Heupen recht, blik vooruit. Te makkelijk? Sluit je ogen. Blijf bij een muur om je op te vangen."}
  ],
  "routines": [
   {"id": "activatie", "naam": "Activatie en houding", "rondes": 3, "pauze": 10, "items": [{"oef": "adem360", "sec": 40}, {"oef": "buikaanspanning", "sec": 90}, {"oef": "bilactivatie", "sec": 200}, {"oef": "schouderslos", "sec": 30}, {"oef": "schouderrollen", "sec": 30}], "soort": "Core-training"},
   {"id": "kettlebell", "naam": "Kettlebell", "rondes": 3, "pauze": 5, "items": [{"oef": "kb-swing", "sec": 30}, {"oef": "kb-frontsquat-l", "sec": 15}, {"oef": "kb-frontsquat-r", "sec": 15}, {"oef": "kb-russiantwist", "sec": 30}, {"oef": "kb-handtohand", "sec": 40}, {"oef": "kb-legreach", "sec": 30}, {"oef": "kb-figure8", "sec": 30}]},
   {"id": "dumbbells", "naam": "Dumbbells", "rondes": 2, "pauze": 5, "items": [{"oef": "db-march", "sec": 30}, {"oef": "db-lunge-l", "sec": 30}, {"oef": "db-lunge-r", "sec": 30}, {"oef": "db-frontraise", "sec": 30}, {"oef": "db-woodchop-l", "sec": 30}, {"oef": "db-woodchop-r", "sec": 30}, {"oef": "db-hammercurl", "sec": 30}, {"oef": "db-swing-r", "sec": 30}, {"oef": "db-swing-l", "sec": 30}, {"oef": "db-row", "sec": 30}]},
   {"id": "zevenminuten", "naam": "7-minutenworkout", "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": "7m-jumpingjacks", "sec": 30}, {"oef": "7m-wallsit", "sec": 30}, {"oef": "7m-pushup", "sec": 30}, {"oef": "7m-crunch", "sec": 30}, {"oef": "7m-stepup", "sec": 30}, {"oef": "squat", "sec": 30}, {"oef": "7m-dip", "sec": 30}, {"oef": "plank", "sec": 30}, {"oef": "7m-hogeknieen", "sec": 30}, {"oef": "7m-lunge", "sec": 30}, {"oef": "7m-pushuprotatie", "sec": 30}, {"oef": "zijplank-l", "sec": 30}, {"oef": "zijplank-r", "sec": 30}]},
-  {"id": "kracht42", "naam": "42-krachtroutine", "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": "42-sls-l", "sec": 110}, {"oef": "42-sls-r", "sec": 110}, {"oef": "42-stepup-l", "sec": 90}, {"oef": "42-stepup-r", "sec": 90}, {"oef": "kb-swing", "sec": 50}, {"oef": "squat", "sec": 90}, {"oef": "plank", "sec": 21}, {"oef": "42-legraise-l", "sec": 75}, {"oef": "42-legraise-r", "sec": 75}, {"oef": "42-glutebridge", "sec": 90}, {"oef": "zijplank-l", "sec": 21}, {"oef": "zijplank-r", "sec": 21}]}
+  {"id": "kracht42", "naam": "42-krachtroutine", "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": "42-sls-l", "sec": 110}, {"oef": "42-sls-r", "sec": 110}, {"oef": "42-stepup-l", "sec": 90}, {"oef": "42-stepup-r", "sec": 90}, {"oef": "kb-swing", "sec": 50}, {"oef": "squat", "sec": 90}, {"oef": "plank", "sec": 21}, {"oef": "42-legraise-l", "sec": 75}, {"oef": "42-legraise-r", "sec": 75}, {"oef": "42-glutebridge", "sec": 90}, {"oef": "zijplank-l", "sec": 21}, {"oef": "zijplank-r", "sec": 21}]},
+  {"id": "krachtenkels", "naam": "Kracht en enkels", "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": "sls10-l", "sec": 50}, {"oef": "sls10-r", "sec": 50}, {"oef": "42-stepup-l", "sec": 90}, {"oef": "42-stepup-r", "sec": 90}, {"oef": "kb-swing", "sec": 50}, {"oef": "squat", "sec": 90}, {"oef": "plank", "sec": 21}, {"oef": "42-legraise-l", "sec": 75}, {"oef": "42-legraise-r", "sec": 75}, {"oef": "42-glutebridge", "sec": 90}, {"oef": "zijplank-l", "sec": 21}, {"oef": "zijplank-r", "sec": 21}, {"oef": "db-row", "sec": 30}, {"oef": "7m-pushup", "sec": 30}, {"oef": "kuit-l", "sec": 45}, {"oef": "kuit-r", "sec": 45}, {"oef": "balans-l", "sec": 30}, {"oef": "balans-r", "sec": 30}, {"oef": "db-row", "sec": 30}, {"oef": "7m-pushup", "sec": 30}, {"oef": "kuit-l", "sec": 45}, {"oef": "kuit-r", "sec": 45}, {"oef": "balans-l", "sec": 30}, {"oef": "balans-r", "sec": 30}, {"oef": "db-row", "sec": 30}, {"oef": "7m-pushup", "sec": 30}, {"oef": "kuit-l", "sec": 45}, {"oef": "kuit-r", "sec": 45}, {"oef": "balans-l", "sec": 30}, {"oef": "balans-r", "sec": 30}]}
  ],
  "fotos": {
   "42-glutebridge": "c1ef8116ae68727e86f4394ba73b2cfccd87b800cd705964618f8df2f2cf4f3f",
@@ -74,12 +81,18 @@
   "7m-stepup": "8cce508b050455c343e25ae34ff65d2acaeef5196bad99b1bb3c9b3dc084db9e",
   "7m-wallsit": "80957d706aba26282c35e7f7f789d44bcd93b8e1ee3d61c4021edb61d8c0346c",
   "adem360": "19e6c273102dede091c40936b6d2a6b4ef66fbb8179713f7fbfa309532b4fd13",
+  "balans-l": "0992cb7cca53f74680d71fd7f32c120afd6977e8c0d4f09d9f81611d734085dd",
+  "balans-r": "579c1b650dcf94beb411227f54c9122f6278ff0e93666fa2b3c1a45398219cd8",
   "bilactivatie": "c1ef8116ae68727e86f4394ba73b2cfccd87b800cd705964618f8df2f2cf4f3f",
   "buikaanspanning": "9530d9ac85d880229b66f7d3b1061c129ed91fdbebc118a155cfdfa85f8af490",
   "kb-swing": "af250b46d346fa4729588c754a215b2bad281bbd40889a59e8c91afdd79ade99",
+  "kuit-l": "538499626c116c8755f8887326f2257e7a30bcc635b297b2327e11aa47d40cf8",
+  "kuit-r": "7e6140a2880e1e18a32c98b71f024d2667b36006d580f2de5cbec60e60e44f0c",
   "plank": "260c435fa16498a741fc628ba9eb098a4e88df0a278dee1368f2af16e8ed3204",
   "schouderrollen": "bedd631f770a3918549b91b19a2592be5e38feba948c20858d4334e7a5a67558",
   "schouderslos": "19e6c273102dede091c40936b6d2a6b4ef66fbb8179713f7fbfa309532b4fd13",
+  "sls10-l": "4b69c169358368904b87fb521b2d2a2fa88202bc80b8426cd95595828684a30d",
+  "sls10-r": "ffedd8ba78fe43da41fbd976761f48ea9e34bcf749ec8605d3cf697dffe3997a",
   "squat": "4b2ddfa005943089f4e875e41523bf1046a6d1dd63e81e10d17a18176d43abd6",
   "stuurduwen": "82c3a5e417d38057419e373dbf591c63df186ae69e8dfd76a978b25179e1b2b4",
   "stuurknijpen": "3a06dc22452211894e49bbff4e5c5786576b608148bece17f679855a205219aa",

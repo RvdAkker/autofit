@@ -148,6 +148,34 @@ F["pushuprotatie"] = svg(mat() + schaduw(250, 180)
     + arm(add(N, p, -36), (360, 186), (358, 120))
     + hoofd(add(N, d, -40), (-d[0], -d[1]), None, N))
 
+# 9 en 10. Kuitheffen op één been en op één been staan. Kijkt de figuur naar rechts, dan is het voorste been zijn
+# rechterbeen; links is het spiegelbeeld.
+def links(s):
+    kop, rest = s.split('fill="url(#bg)"/>', 1)
+    return kop + 'fill="url(#bg)"/><g transform="translate(512 0) scale(-1 1)">' + rest.replace("</svg>", "</g></svg>")
+def pijl_omhoog(x, onder, boven, b=17):
+    """Oranje pijl met witte rand, zoals op de stuurfoto's: groot genoeg om op de telefoon te zien."""
+    k = boven + 2.3*b
+    pts = [(x-b, onder), (x-b, k), (x-2.1*b, k), (x, boven), (x+2.1*b, k), (x+b, k), (x+b, onder)]
+    return veelhoek(pts, "#ffffff", 12) + veelhoek(pts, "#ff6a00")
+
+H, N = (238, 236), (244, 116)
+F["kuit-r"] = svg('<rect x="370" y="40" width="46" height="406" rx="6" fill="#d5dbe3"/><rect x="370" y="40" width="4" height="406" fill="#c6cdd7"/>'
+    + schaduw(258, 80)
+    + arm((246, 128), (298, 172), (350, 158), True) + been((236, 238), (304, 278), (296, 352), (326, 364), True)
+    + been(H, (242, 324), (240, 396), (272, 430)) + romp(N, H, 50, 48)
+    + arm((246, 128), (228, 184), (236, 238))
+    + hoofd((252, 82), (0.05, -1), (1, 0.05), N)
+    + pijl_omhoog(172, 438, 322, 17))
+
+H, N = (244, 266), (244, 146)
+F["balans-r"] = svg(schaduw(256, 80)
+    + arm((246, 158), (304, 186), (362, 176), True) + been((246, 264), (330, 286), (306, 366), (340, 380), True)
+    + been(H, (246, 354), (243, 431), (284, 434)) + romp(N, H, 50, 48)
+    + arm((242, 158), (184, 186), (126, 176))
+    + hoofd((250, 112), (0, -1), (1, 0), N))
+for k in ("kuit", "balans"): F[k + "-l"] = links(F[k + "-r"])
+
 os.makedirs("teken", exist_ok=True)  # svg-bestanden in ./teken; render ze bijv. met Playwright op 512 × 512
 for k, s in F.items(): open(f"teken/{k}.svg", "w").write(s)
 print(", ".join(F))
