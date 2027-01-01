@@ -26,21 +26,21 @@ OEF = [
   o("7m-pushuprotatie", "Push-up met rotatie", "🔄", 7, 30, "Doe een push-up. Draai bovenin je lichaam naar één kant en strek je arm naar het plafond. Terug, volgende push-up, en draai naar de andere kant."),
   o("zijplank-l", "Side plank links", "◀️", 3.5, 30, "Lig op je linkerzij, steun op je linkeronderarm met je elleboog onder je schouder. Til je heupen op tot je lichaam een rechte lijn vormt. Vasthouden."),
   o("zijplank-r", "Side plank rechts", "▶️", 3.5, 30, "Lig op je rechterzij, steun op je rechteronderarm met je elleboog onder je schouder. Til je heupen op tot je lichaam een rechte lijn vormt. Vasthouden."),
-  # 42-krachtroutine (21 herhalingen; tijden op een rustig krachttempo, samen ± 15 minuten)
-  o("42-sls-l", "Single leg squat links", "🦩", 6, 110, "21 herhalingen op je linkerbeen, rustig tempo (± 5 s per herhaling). Rechterbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."),
-  o("42-sls-r", "Single leg squat rechts", "🦩", 6, 110, "21 herhalingen op je rechterbeen, rustig tempo (± 5 s per herhaling). Linkerbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."),
-  o("42-stepup-l", "Step-up links", "🪜", 5.5, 90, "21 herhalingen: linkervoet op een stevige verhoging, duw je omhoog vanuit je linkerhak tot je rechtop staat en zak gecontroleerd terug (± 4 s per herhaling)."),
-  o("42-stepup-r", "Step-up rechts", "🪜", 5.5, 90, "21 herhalingen: rechtervoet op een stevige verhoging, duw je omhoog vanuit je rechterhak tot je rechtop staat en zak gecontroleerd terug (± 4 s per herhaling)."),
+  # 42-krachtroutine (21 herhalingen; tijden sinds januari 2027 korter, samen ± 11 minuten)
+  o("42-sls-l", "Single leg squat links", "🦩", 6, 80, "21 herhalingen op je linkerbeen, rustig tempo (± 4 s per herhaling). Rechterbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."),
+  o("42-sls-r", "Single leg squat rechts", "🦩", 6, 80, "21 herhalingen op je rechterbeen, rustig tempo (± 4 s per herhaling). Linkerbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."),
+  o("42-stepup-l", "Step-up links", "🪜", 5.5, 50, "21 herhalingen: linkervoet op een stevige verhoging, duw je omhoog vanuit je linkerhak tot je rechtop staat en zak gecontroleerd terug (± 2 s per herhaling)."),
+  o("42-stepup-r", "Step-up rechts", "🪜", 5.5, 50, "21 herhalingen: rechtervoet op een stevige verhoging, duw je omhoog vanuit je rechterhak tot je rechtop staat en zak gecontroleerd terug (± 2 s per herhaling)."),
   o("kb-swing", "Kettlebell swing", "🏋️", 9.8, 30, "Voeten iets breder dan je heupen, kettlebell in twee handen. Buig vanuit je heupen met een rechte rug en zwaai de kettlebell met kracht uit je heupen naar borsthoogte. Armen ontspannen."),
-  o("42-legraise-l", "Side leg raise links", "🦵", 3, 75, "21 herhalingen. Lig op je rechterzij, til je linkerbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."),
-  o("42-legraise-r", "Side leg raise rechts", "🦵", 3, 75, "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."),
-  o("42-glutebridge", "Glute bridge", "🌉", 3.5, 90, "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 4 s per herhaling)."),
+  o("42-legraise-l", "Side leg raise links", "🦵", 3, 60, "21 herhalingen. Lig op je rechterzij, til je linkerbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3 s per herhaling). Tenen naar voren, niet naar boven."),
+  o("42-legraise-r", "Side leg raise rechts", "🦵", 3, 60, "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3 s per herhaling). Tenen naar voren, niet naar boven."),
+  o("42-glutebridge", "Glute bridge", "🌉", 3.5, 60, "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 3 s per herhaling)."),
 ]
 def r(id, naam, items): return {"id": id, "naam": naam, "rondes": 1, "pauze": 5, "soort": "Traditionele krachttraining", "items": [{"oef": i, "sec": s} for i, s in items]}
 ROUTINES = [
   r("zevenminuten", "7-minutenworkout", [(i, 30) for i in ["7m-jumpingjacks", "7m-wallsit", "7m-pushup", "7m-crunch", "7m-stepup", "squat", "7m-dip", "plank", "7m-hogeknieen", "7m-lunge", "7m-pushuprotatie", "zijplank-l", "zijplank-r"]]),
-  r("kracht42", "42-krachtroutine", [("42-sls-l", 110), ("42-sls-r", 110), ("42-stepup-l", 90), ("42-stepup-r", 90), ("kb-swing", 50), ("squat", 90), ("plank", 21),
-                                      ("42-legraise-l", 75), ("42-legraise-r", 75), ("42-glutebridge", 90), ("zijplank-l", 21), ("zijplank-r", 21)]),
+  r("kracht42", "42-krachtroutine", [("42-sls-l", 80), ("42-sls-r", 80), ("42-stepup-l", 50), ("42-stepup-r", 50), ("kb-swing", 50), ("squat", 50), ("plank", 21),
+                                      ("42-legraise-l", 60), ("42-legraise-r", 60), ("42-glutebridge", 60), ("zijplank-l", 21), ("zijplank-r", 21)]),
 ]
 ids = {x["id"] for x in OEF}
 assert all(i["oef"] in ids for rt in ROUTINES for i in rt["items"]), "onbekende oefening"
