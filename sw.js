@@ -1,5 +1,5 @@
 // Service worker: houdt Autofit offline bruikbaar. Verhoog VERSIE na elke wijziging.
-const VERSIE = "autofit-v17";
+const VERSIE = "autofit-v18";
 const BESTANDEN = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "standaard.json"];
 
 self.addEventListener("install", (e) => {

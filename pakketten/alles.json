@@ -363,56 +363,56 @@
    "titel": "Single leg squat links",
    "emoji": "🦩",
    "met": 6,
-   "sec": 110,
-   "omschrijving": "21 herhalingen op je linkerbeen, rustig tempo (± 5 s per herhaling). Rechterbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."
+   "sec": 80,
+   "omschrijving": "21 herhalingen op je linkerbeen, rustig tempo (± 4 s per herhaling). Rechterbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."
   },
   {
    "id": "42-sls-r",
    "titel": "Single leg squat rechts",
    "emoji": "🦩",
    "met": 6,
-   "sec": 110,
-   "omschrijving": "21 herhalingen op je rechterbeen, rustig tempo (± 5 s per herhaling). Linkerbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."
+   "sec": 80,
+   "omschrijving": "21 herhalingen op je rechterbeen, rustig tempo (± 4 s per herhaling). Linkerbeen en armen naar voren, zak zo diep als je gecontroleerd kunt. Te zwaar? Zak minder diep of houd je ergens aan vast."
   },
   {
    "id": "42-stepup-l",
    "titel": "Step-up links",
    "emoji": "🪜",
    "met": 5.5,
-   "sec": 90,
-   "omschrijving": "21 herhalingen: linkervoet op een stevige verhoging, duw je omhoog vanuit je linkerhak tot je rechtop staat en zak gecontroleerd terug (± 4 s per herhaling)."
+   "sec": 50,
+   "omschrijving": "21 herhalingen: linkervoet op een stevige verhoging, duw je omhoog vanuit je linkerhak tot je rechtop staat en zak gecontroleerd terug (± 2 s per herhaling)."
   },
   {
    "id": "42-stepup-r",
    "titel": "Step-up rechts",
    "emoji": "🪜",
    "met": 5.5,
-   "sec": 90,
-   "omschrijving": "21 herhalingen: rechtervoet op een stevige verhoging, duw je omhoog vanuit je rechterhak tot je rechtop staat en zak gecontroleerd terug (± 4 s per herhaling)."
+   "sec": 50,
+   "omschrijving": "21 herhalingen: rechtervoet op een stevige verhoging, duw je omhoog vanuit je rechterhak tot je rechtop staat en zak gecontroleerd terug (± 2 s per herhaling)."
   },
   {
    "id": "42-legraise-l",
    "titel": "Side leg raise links",
    "emoji": "🦵",
    "met": 3,
-   "sec": 75,
-   "omschrijving": "21 herhalingen. Lig op je rechterzij, til je linkerbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."
+   "sec": 60,
+   "omschrijving": "21 herhalingen. Lig op je rechterzij, til je linkerbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3 s per herhaling). Tenen naar voren, niet naar boven."
   },
   {
    "id": "42-legraise-r",
    "titel": "Side leg raise rechts",
    "emoji": "🦵",
    "met": 3,
-   "sec": 75,
-   "omschrijving": "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3,5 s per herhaling). Tenen naar voren, niet naar boven."
+   "sec": 60,
+   "omschrijving": "21 herhalingen. Lig op je linkerzij, til je rechterbeen gestrekt schuin omhoog en laat het gecontroleerd zakken (± 3 s per herhaling). Tenen naar voren, niet naar boven."
   },
   {
    "id": "42-glutebridge",
    "titel": "Glute bridge",
    "emoji": "🌉",
    "met": 3.5,
-   "sec": 90,
-   "omschrijving": "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 4 s per herhaling)."
+   "sec": 60,
+   "omschrijving": "21 herhalingen. Lig op je rug, knieën gebogen, voeten plat. Duw je heupen omhoog tot een rechte lijn van knieën tot schouders, knijp je billen 1 seconde aan en zak rustig (± 3 s per herhaling)."
   },
   {
    "id": "sls10-l",
@@ -435,7 +435,7 @@
    "titel": "Kuitheffen links",
    "emoji": "🦶",
    "met": 3,
-   "sec": 45,
+   "sec": 30,
    "omschrijving": "Op je linkerbeen, vingertoppen tegen de muur. In 1 tel op je tenen, 1 tel vast, langzaam terug. Knie gestrekt. Stop bij enkelpijn."
   },
   {
@@ -443,7 +443,7 @@
    "titel": "Kuitheffen rechts",
    "emoji": "🦶",
    "met": 3,
-   "sec": 45,
+   "sec": 30,
    "omschrijving": "Op je rechterbeen, vingertoppen tegen de muur. In 1 tel op je tenen, 1 tel vast, langzaam terug. Knie gestrekt. Stop bij enkelpijn."
   },
   {
@@ -647,19 +647,19 @@
    "items": [
     {
      "oef": "42-sls-l",
-     "sec": 110
+     "sec": 80
     },
     {
      "oef": "42-sls-r",
-     "sec": 110
+     "sec": 80
     },
     {
      "oef": "42-stepup-l",
-     "sec": 90
+     "sec": 50
     },
     {
      "oef": "42-stepup-r",
-     "sec": 90
+     "sec": 50
     },
     {
      "oef": "kb-swing",
@@ -667,7 +667,7 @@
     },
     {
      "oef": "squat",
-     "sec": 90
+     "sec": 50
     },
     {
      "oef": "plank",
@@ -675,15 +675,15 @@
     },
     {
      "oef": "42-legraise-l",
-     "sec": 75
+     "sec": 60
     },
     {
      "oef": "42-legraise-r",
-     "sec": 75
+     "sec": 60
     },
     {
      "oef": "42-glutebridge",
-     "sec": 90
+     "sec": 60
     },
     {
      "oef": "zijplank-l",
@@ -712,11 +712,11 @@
     },
     {
      "oef": "42-stepup-l",
-     "sec": 90
+     "sec": 40
     },
     {
      "oef": "42-stepup-r",
-     "sec": 90
+     "sec": 40
     },
     {
      "oef": "kb-swing",
@@ -724,7 +724,7 @@
     },
     {
      "oef": "squat",
-     "sec": 90
+     "sec": 50
     },
     {
      "oef": "plank",
@@ -732,15 +732,15 @@
     },
     {
      "oef": "42-legraise-l",
-     "sec": 75
+     "sec": 60
     },
     {
      "oef": "42-legraise-r",
-     "sec": 75
+     "sec": 60
     },
     {
      "oef": "42-glutebridge",
-     "sec": 90
+     "sec": 60
     },
     {
      "oef": "zijplank-l",
@@ -760,11 +760,11 @@
     },
     {
      "oef": "kuit-l",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "kuit-r",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "balans-l",
@@ -784,11 +784,11 @@
     },
     {
      "oef": "kuit-l",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "kuit-r",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "balans-l",
@@ -808,11 +808,11 @@
     },
     {
      "oef": "kuit-l",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "kuit-r",
-     "sec": 45
+     "sec": 30
     },
     {
      "oef": "balans-l",

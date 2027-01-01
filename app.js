@@ -19,7 +19,7 @@ const datumTekst = (ms) => new Intl.DateTimeFormat("nl-NL", { weekday: "short", 
 const STANDAARD = await fetch("standaard.json").then((r) => r.json()).catch(() => ({ oefeningen: [], routines: [], fotos: {}, vorigeFotos: {} }));
 const STANDAARD_OEFENINGEN = STANDAARD.oefeningen;
 const STANDAARD_ROUTINES = STANDAARD.routines;
-const STANDAARD_INST = { gewicht: 80, gewichtGezet: false, pauze: 5, aftellen: 5, stem: true, piep: true, opdracht: "Autofit naar Gezondheid" };
+const STANDAARD_INST = { gewicht: 80, gewichtGezet: false, pauze: 5, aftellen: 5, stem: true, piep: true, ookStil: true, opdracht: "Autofit naar Gezondheid" };
 
 // Vergelijken zonder op de volgorde van de velden te letten (een veld dat in de app is gezet, komt achteraan).
 const vast = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
@@ -37,6 +37,12 @@ function bewaar() {
   localStorage.setItem("autofit.oefeningen", JSON.stringify(S.oefeningen));
   localStorage.setItem("autofit.routines", JSON.stringify(S.routines));
   localStorage.setItem("autofit.instellingen", JSON.stringify(S.inst));
+}
+// Logboek apart bewaren: eerst opnieuw lezen, dan pas wijzigen. Anders wist een ouder venster van de app (dat nog open
+// staat) met zijn oude lijst de nieuwste training. Tweede kopie in IndexedDB: zie "Kopie van het logboek".
+function wijzigLogboek(werk) {
+  S.logboek = laad("autofit.logboek", S.logboek);
+  werk();
   localStorage.setItem("autofit.logboek", JSON.stringify(S.logboek));
 }
 const oef = (id) => S.oefeningen.find((o) => o.id === id);
@@ -70,6 +76,17 @@ const V1 = ["snellevoeten", "boksen", "knieheffen", "kniecrunch", "stuurduwen", 
   }
   localStorage.setItem("autofit.standaard", JSON.stringify(nieuweStand));
   if (nieuw) bewaar();
+}
+// Eenmalig (januari 2027): de tijden die Remco voor deze twee routines vroeg, ook als de routine op de iPhone al was
+// aangepast. Alleen deze oefeningen; volgorde, pauze en de rest van een eigen versie blijven staan.
+if (!localStorage.getItem("autofit.tijden2027")) {
+  const tijden = {
+    kracht42: { "42-sls-l": 80, "42-sls-r": 80, "42-stepup-l": 50, "42-stepup-r": 50, "kb-swing": 50, squat: 50, "42-legraise-l": 60, "42-legraise-r": 60, "42-glutebridge": 60 },
+    krachtenkels: { "42-stepup-l": 40, "42-stepup-r": 40, squat: 50, "42-legraise-l": 60, "42-legraise-r": 60, "42-glutebridge": 60, "kuit-l": 30, "kuit-r": 30 },
+  };
+  for (const [id, sec] of Object.entries(tijden)) for (const it of routine(id)?.items || []) it.sec = sec[it.oef] ?? it.sec;
+  bewaar();
+  localStorage.setItem("autofit.tijden2027", "1");
 }
 
 // Duur van een oefening: met herhalingen vast (aantal × (aan + los)), anders de duur in de routine.
@@ -119,22 +136,22 @@ function totalen(r) {
 
 // ── Foto's (IndexedDB, als Blob; in het geheugen als object-URL) ──
 const fotoUrl = new Map();
-let dbBelofte;
-function db() {
-  return dbBelofte ??= new Promise((ok, fout) => {
-    const r = indexedDB.open("autofit", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("fotos");
+const dbs = {};
+function db(naam, store) {
+  return dbs[naam] ??= new Promise((ok, fout) => {
+    const r = indexedDB.open(naam, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(store);
     r.onsuccess = () => ok(r.result);
     r.onerror = () => fout(r.error);
   });
 }
-async function idb(modus, werk) {
-  const d = await db();
+async function idb(modus, werk, naam = "autofit", store = "fotos") {
+  const d = await db(naam, store);
   return new Promise((ok, fout) => {
-    const tx = d.transaction("fotos", modus);
-    const verzoek = werk(tx.objectStore("fotos"));
+    const tx = d.transaction(store, modus, { durability: "strict" }); // strict = pas klaar als het echt op schijf staat
+    const verzoek = werk(tx.objectStore(store));
     tx.oncomplete = () => ok(verzoek?.result);
-    tx.onerror = () => fout(tx.error);
+    tx.onerror = tx.onabort = () => fout(tx.error);
   });
 }
 async function laadFotos() {
@@ -176,6 +193,23 @@ async function ruimKopieenOp() {
       if (hash === STANDAARD.fotos[id] || STANDAARD.vorigeFotos?.[id]?.includes(hash)) await wisFoto(id);
     } catch (fout) { console.warn("Foto opruimen mislukt", id, fout); }
   }
+}
+// ── Kopie van het logboek (IndexedDB autofit-logboek › trainingen, sleutel = id) ──
+// iOS kan de app afsluiten zodra Opdrachten opent. Ontbreekt een training daarna in localStorage, dan komt hij bij het
+// starten terug uit deze kopie. Een gewiste training blijft in de kopie staan als { id, weg: true }, zodat hij wegblijft.
+const logKopie = (modus, werk) => idb(modus, werk, "autofit-logboek", "trainingen");
+const kopieer = (...regels) => logKopie("readwrite", (st) => { for (const l of regels) st.put(l, l.id); }).catch((fout) => console.warn("Kopie van het logboek mislukt", fout));
+async function herstelLogboek() {
+  try {
+    const kopie = new Map((await logKopie("readonly", (st) => st.getAll())).map((l) => [l.id, l]));
+    wijzigLogboek(() => {
+      const bekend = new Set(S.logboek.map((l) => l.id));
+      for (const l of S.logboek) l.gezondheid ??= kopie.get(l.id)?.gezondheid ?? null;
+      S.logboek = [...S.logboek, ...[...kopie.values()].filter((l) => !bekend.has(l.id))].filter((l) => !kopie.get(l.id)?.weg).sort((a, b) => b.start - a.start);
+    });
+    const nieuw = S.logboek.filter((l) => vast(l) !== vast(kopie.get(l.id) ?? null));
+    if (nieuw.length) await kopieer(...nieuw);
+  } catch (fout) { console.warn("Logboek herstellen mislukt", fout); }
 }
 // Vierkant bijsnijden en verkleinen tot 512 px (JPEG), zodat de opslag klein blijft.
 function verklein(bestand) {
@@ -359,7 +393,8 @@ function schermInstellingen() {
       <div class="instelrij"><span>Pauze bij nieuwe routines</span>${stapper("inst:pauze", i.pauze, 1, " s")}</div>
       ${schakelaar("stem", "Stem kondigt oefeningen aan")}
       ${schakelaar("piep", "Piepjes bij aftellen")}
-      <p class="hint">Hoor je niets? Zet het belgeluid van je iPhone aan (schakelaar opzij).</p>
+      ${schakelaar("ookStil", "Ook geluid als je iPhone op stil staat")}
+      <p class="hint">Alleen tijdens een training; je iPhone zelf blijft op stil. Muziek of een podcast kan dan stoppen. Hoor je de stem niet? Zet dan het belgeluid aan.</p>
 
       <h2>Apple Gezondheid</h2>
       <label class="veld"><span>Naam van de opdracht in Opdrachten</span><input data-veld="opdracht" value="${e(i.opdracht)}" autocomplete="off"></label>
@@ -623,10 +658,11 @@ function einde(voltooid, eind) {
   let l = null;
   if (st.sec >= 10 && spel.start) {
     l = { id: nieuwId(), routine: spel.routine, soort: spel.soort, start: spel.start, eind, actiefSec: Math.round(st.sec), kcal: Math.round(st.kcal * 10) / 10, oefeningen: aantal, voltooid, gezondheid: null };
-    S.logboek.unshift(l);
-    bewaar();
+    kopieer(l);
+    wijzigLogboek(() => S.logboek.unshift(l));
   }
   tekenEinde(l, voltooid);
+  setTimeout(() => { if (!spel || spel.klaar) geluidKlaar(); }, 4000); // na "Klaar! Goed gedaan."
 }
 function tekenEinde(l, voltooid) {
   $("#speler").innerHTML = `<div class="speler einde">
@@ -653,13 +689,19 @@ function sluitSpeler() {
   $("#speler").innerHTML = "";
   document.body.classList.remove("speelt");
   if ("speechSynthesis" in window) speechSynthesis.cancel();
+  geluidKlaar();
   if (herladenNaSpel) location.reload();
   toon();
 }
 
 // ── Geluid, stem en scherm aan ──
 let ac = null;
+// iPhone op stil: geluid uit een web-app zwijgt dan normaal. Als geluidssessie "playback" (Audio Session API, Safari)
+// klinkt het toch; muziek of een podcast stopt dan wel. Alleen tijdens de training, daarna weer "auto".
+function zetSessie(soort) { try { if (navigator.audioSession) navigator.audioSession.type = soort; } catch { /* niet ondersteund */ } }
+function geluidKlaar() { zetSessie("auto"); ac?.suspend().catch(() => {}); }
 function ontgrendelGeluid() {
+  zetSessie(S.inst.ookStil && (S.inst.stem || S.inst.piep) ? "playback" : "auto");
   try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; }
 }
 function piep(freq, duur) {
@@ -752,7 +794,8 @@ async function importeer(bestand) {
   S.oefeningen = data.oefeningen;
   S.routines = data.routines;
   S.inst = { ...STANDAARD_INST, ...(data.instellingen || {}) };
-  S.logboek = Array.isArray(data.logboek) ? data.logboek : [];
+  wijzigLogboek(() => { S.logboek = Array.isArray(data.logboek) ? data.logboek : []; });
+  await logKopie("readwrite", (st) => { st.clear(); for (const l of S.logboek) st.put(l, l.id); }).catch((fout) => console.warn("Kopie van het logboek mislukt", fout));
   bewaar();
   for (const id of [...fotoUrl.keys()]) await wisFoto(id);
   for (const [id, url] of Object.entries(data.fotos || {})) await zetFoto(id, await (await fetch(url)).blob());
@@ -864,8 +907,7 @@ document.addEventListener("click", async (ev) => {
     }
     case "naarGezondheid": {
       // De link opent Opdrachten; pas daarna (na de navigatie) de status bijwerken.
-      const l = S.logboek.find((x) => x.id === id);
-      if (l) { l.gezondheid = "verstuurd"; bewaar(); }
+      zetGezondheid(id, "verstuurd");
       setTimeout(() => {
         if (spel?.klaar) { const k = $("#eindeKeuze"); if (k) k.innerHTML = `<p class="status ok groot">✓ Verstuurd naar Opdrachten</p>`; }
         else toon();
@@ -873,13 +915,14 @@ document.addEventListener("click", async (ev) => {
       return;
     }
     case "viaWatch": {
-      const l = S.logboek.find((x) => x.id === id);
-      if (l) { l.gezondheid = "watch"; bewaar(); }
+      zetGezondheid(id, "watch");
       return sluitSpeler();
     }
     case "wisLog":
       if (!confirm("Deze training uit het logboek halen? (Niet uit Gezondheid.)")) return;
-      S.logboek = S.logboek.filter((x) => x.id !== id); bewaar(); return toon();
+      await kopieer({ id, weg: true }); // eerst vastleggen, anders komt hij terug als de app nu sluit
+      wijzigLogboek(() => { S.logboek = S.logboek.filter((x) => x.id !== id); });
+      return toon();
     case "test": return;
     case "exporteer": return exporteer();
     case "stop":
@@ -898,6 +941,11 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
+function zetGezondheid(id, status) {
+  let l;
+  wijzigLogboek(() => { l = S.logboek.find((x) => x.id === id); if (l) l.gezondheid = status; });
+  if (l) kopieer(l);
+}
 function stap(veld, delta) {
   const grens = (v, min, max) => Math.min(max, Math.max(min, v));
   if (veld.startsWith("item:")) { const it = routine(nav.id).items[Number(veld.slice(5))]; it.sec = grens(it.sec + delta, 5, 600); }
@@ -992,6 +1040,7 @@ async function toonVersie() {
 toonThema();
 await laadFotos();
 await ruimKopieenOp();
+await herstelLogboek();
 toon();
 new MutationObserver(() => { if (nav.tab === "instellingen") toonVersie(); }).observe($("#scherm"), { childList: true });
 
